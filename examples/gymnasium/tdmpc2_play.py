@@ -2,8 +2,8 @@
 
 import argparse
 
-from mmrl.env_wrappers import GymnasiumEnvWrapper
-from mmrl.tdmpc2 import TDMPC2Runner, TDMPC2RunnerCfg
+from rll_rl.env_wrappers import GymnasiumEnvWrapper
+from rll_rl.tdmpc2 import TDMPC2Runner, TDMPC2RunnerCfg
 
 
 def main() -> None:

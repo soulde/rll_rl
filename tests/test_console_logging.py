@@ -1,6 +1,6 @@
 import pytest
 
-from mmrl.logging import LoggerCfg, MetricLogger, format_training_log
+from rll_rl.logging import LoggerCfg, MetricLogger, format_training_log
 
 
 def test_format_training_log_includes_ppo_style_debug_fields():

@@ -1,7 +1,7 @@
 import torch
 
-from mmrl.memories import OnPolicyRolloutMemory
-from mmrl.ppo import ActorCritic, PPO, PPOActorCriticCfg, PPOAlgorithmCfg
+from rll_rl.memories import OnPolicyRolloutMemory
+from rll_rl.ppo import ActorCritic, PPO, PPOActorCriticCfg, PPOAlgorithmCfg
 
 
 def test_ppo_updates_policy_from_rollout():

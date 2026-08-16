@@ -1,8 +1,8 @@
 import torch
 
-from mmrl import AMPRunner, AMPRunnerCfg
-from mmrl.env_wrappers import EnvWrapper
-from mmrl.memories import TensorAMPDataset
+from rll_rl import AMPRunner, AMPRunnerCfg
+from rll_rl.env_wrappers import EnvWrapper
+from rll_rl.memories import TensorAMPDataset
 
 
 class _AMPEnv(EnvWrapper):
@@ -86,7 +86,7 @@ def _cfg():
 def test_amp_runner_trains_saves_loads_and_plays(tmp_path, monkeypatch):
     expert = TensorAMPDataset(torch.randn(16, 3), torch.randn(16, 3))
     monkeypatch.setattr(
-        "mmrl.amp.runner.AMPLoader.from_config",
+        "rll_rl.amp.runner.AMPLoader.from_config",
         lambda cfg, device: expert,
     )
     runner = AMPRunner(_AMPEnv(), _cfg(), tmp_path)
@@ -105,7 +105,7 @@ def test_amp_runner_trains_saves_loads_and_plays(tmp_path, monkeypatch):
 def test_amp_runner_rejects_expert_observation_mismatch(tmp_path, monkeypatch):
     expert = TensorAMPDataset(torch.randn(8, 2), torch.randn(8, 2))
     monkeypatch.setattr(
-        "mmrl.amp.runner.AMPLoader.from_config",
+        "rll_rl.amp.runner.AMPLoader.from_config",
         lambda cfg, device: expert,
     )
     try:

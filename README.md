@@ -1,15 +1,15 @@
-# mmrl
+# rll_rl
 
 Environment-agnostic reinforcement learning algorithms for MJLab, IsaacLab,
 and Gymnasium environments.
 
-`mmrl` is a core algorithm package. Install it into the same Python
+`rll_rl` is a core algorithm package. Install it into the same Python
 environment as your simulator or environment framework, then write thin
 environment-specific `train.py` and `play.py` entry points that compose its
 wrappers, memories, agents, and runners.
 
 Environment packages own task-specific algorithm config classes. They pass a
-config instance and a wrapped environment into an `mmrl` runner; they do not
+config instance and a wrapped environment into an `rll_rl` runner; they do not
 register tasks, algorithms, or components in this package.
 
 ## Algorithms
@@ -43,26 +43,26 @@ From a workspace that contains both your environment package and this
 repository:
 
 ```sh
-uv pip install --python .venv/bin/python -e ./mmrl --no-build-isolation
+uv pip install --python .venv/bin/python -e ./rll_rl --no-build-isolation
 ```
 
 From GitHub:
 
 ```sh
 uv pip install --python .venv/bin/python \
-  git+https://github.com/soulde/mmrl.git
+  git+https://github.com/soulde/rll_rl.git
 ```
 
 Install the optional Gymnasium dm-control stack for dog-run:
 
 ```sh
-uv pip install --python .venv/bin/python -e './mmrl[dm-control]' \
+uv pip install --python .venv/bin/python -e './rll_rl[dm-control]' \
   --no-build-isolation
 ```
 
 ## Entry Points
 
-`mmrl` intentionally provides no training CLI. MJLab, IsaacLab, and Gymnasium
+`rll_rl` intentionally provides no training CLI. MJLab, IsaacLab, and Gymnasium
 packages construct their own environment and own their `train.py` and
 `play.py`. See `examples/gymnasium/` for the integration template.
 
@@ -71,27 +71,27 @@ packages construct their own environment and own their `train.py` and
 Top-level imports:
 
 ```python
-from mmrl import FastSAC, FastSACRunner, FastSACRunnerCfg
-from mmrl import AMP, AMPRunner, AMPRunnerCfg
-from mmrl import TDMPC2, TDMPC2Runner, TDMPC2RunnerCfg
-from mmrl import PPO, PPORunner, PPORunnerCfg
+from rll_rl import FastSAC, FastSACRunner, FastSACRunnerCfg
+from rll_rl import AMP, AMPRunner, AMPRunnerCfg
+from rll_rl import TDMPC2, TDMPC2Runner, TDMPC2RunnerCfg
+from rll_rl import PPO, PPORunner, PPORunnerCfg
 ```
 
 Algorithm-specific imports:
 
 ```python
-from mmrl.fastsac import FastSAC
-from mmrl.memories import OffPolicyReplayMemory
-from mmrl.tdmpc2 import TDMPC2, TDMPC2ModelCfg, TDMPC2RunnerCfg
+from rll_rl.fastsac import FastSAC
+from rll_rl.memories import OffPolicyReplayMemory
+from rll_rl.tdmpc2 import TDMPC2, TDMPC2ModelCfg, TDMPC2RunnerCfg
 ```
 
 Environment and memory imports:
 
 ```python
-from mmrl.env_wrappers import GymnasiumEnvWrapper
-from mmrl.env_wrappers import MJLabVectorEnvWrapper
-from mmrl.memories import EpisodeMemory, OffPolicyReplayMemory
-from mmrl.amp import AMPLoader
+from rll_rl.env_wrappers import GymnasiumEnvWrapper
+from rll_rl.env_wrappers import MJLabVectorEnvWrapper
+from rll_rl.memories import EpisodeMemory, OffPolicyReplayMemory
+from rll_rl.amp import AMPLoader
 ```
 
 ### AMP Integration
@@ -200,7 +200,7 @@ They are disabled by default and configured through the nested Python runner
 config:
 
 ```python
-from mmrl import LoggerCfg, PPORunnerCfg
+from rll_rl import LoggerCfg, PPORunnerCfg
 
 cfg = PPORunnerCfg(
     logger=LoggerCfg(
@@ -224,7 +224,7 @@ as core dependencies, but remain inactive until listed in `logger.backends`.
 ## Package Layout
 
 ```text
-src/mmrl/
+src/rll_rl/
   env_wrappers/
     base.py
     gymnasium.py
@@ -310,21 +310,21 @@ mode for headless playback or recording.
   Inductor/TF32 compatibility issues.
 - FastSAC supports vectorized MJLab environments through its wrapper, but is
   intentionally single-process and lightweight.
-- PPO is implemented inside `mmrl` and has no runtime dependency on RSL-RL.
+- PPO is implemented inside `rll_rl` and has no runtime dependency on RSL-RL.
   Its design was adapted from RSL-RL under BSD-3-Clause; the upstream license
   is retained in `licenses/rsl_rl-BSD-3-Clause.txt`.
 - AMP extends the native PPO implementation. Its LSGAN reward, policy replay,
   expert sampling, and terminal-state handling follow the reference structure
-  used by the RSL-RL fork in `amp_go2-main`, adapted to mmrl ownership
+  used by the RSL-RL fork in `amp_go2-main`, adapted to rll_rl ownership
   boundaries.
 - Policy runners consume flattened observations supplied by environment
   wrappers; AMP observations remain a separate environment-defined tensor.
 
 ## Config Compatibility
 
-`mmrl` should follow the same integration shape as RSL-RL: environment packages
+`rll_rl` should follow the same integration shape as RSL-RL: environment packages
 own their `train.py`/`play.py`, construct the environment, prepare a nested
-runner config, then pass both into an `mmrl` runner.
+runner config, then pass both into an `rll_rl` runner.
 
 New runner/model code should accept `train_cfg` objects that are organized like:
 
@@ -349,7 +349,7 @@ runner:
 ```
 
 Environment packages pass Python config classes or instances into
-`mmrl` runners and models. New code should not assume that config objects are
+`rll_rl` runners and models. New code should not assume that config objects are
 dataclasses only. It should support:
 
 - dataclass instances
@@ -359,13 +359,13 @@ dataclasses only. It should support:
 
 YAML configuration is intentionally outside the framework boundary. Component
 selection remains Python-owned and limited to implementations provided by
-`mmrl`; environment packages may select and configure them, but cannot inject
+`rll_rl`; environment packages may select and configure them, but cannot inject
 new algorithm, model, memory, or runner classes into the library.
 
 Prefer shared config access helpers over direct `cfg.__dict__` reads when
 implementing reusable runners, models, wrappers, and memory factories.
 Use `class_name` only to select implementations explicitly supported by the
-corresponding `mmrl` runner.
+corresponding `rll_rl` runner.
 
 ## Memory Roadmap
 
@@ -403,5 +403,5 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest tests
 To refresh the editable installation after changing package metadata:
 
 ```sh
-uv pip install --python .venv/bin/python -e ./mmrl --no-build-isolation
+uv pip install --python .venv/bin/python -e ./rll_rl --no-build-isolation
 ```

@@ -1,15 +1,15 @@
 import torch
 from types import SimpleNamespace
 
-from mmrl.env_wrappers import EnvWrapper
-from mmrl.tdmpc2 import (
+from rll_rl.env_wrappers import EnvWrapper
+from rll_rl.tdmpc2 import (
     EpisodeMemoryCfg,
     TDMPC2AlgorithmCfg,
     TDMPC2ModelCfg,
     TDMPC2RunnerCfg,
 )
-from mmrl.tdmpc2.runner import TDMPC2Runner
-from mmrl.tdmpc2.tdmpc2 import TDMPC2
+from rll_rl.tdmpc2.runner import TDMPC2Runner
+from rll_rl.tdmpc2.tdmpc2 import TDMPC2
 
 
 class _FakeEnv:
@@ -111,9 +111,9 @@ def test_runner_builds_fixed_agent_and_memory(monkeypatch, tmp_path):
         def __init__(self, **kwargs):
             self.kwargs = kwargs
 
-    monkeypatch.setattr("mmrl.tdmpc2.runner.TDMPC2", FakeAgent)
-    monkeypatch.setattr("mmrl.tdmpc2.runner.WorldModel", FakeModel)
-    monkeypatch.setattr("mmrl.tdmpc2.runner.EpisodeMemory", FakeMemory)
+    monkeypatch.setattr("rll_rl.tdmpc2.runner.TDMPC2", FakeAgent)
+    monkeypatch.setattr("rll_rl.tdmpc2.runner.WorldModel", FakeModel)
+    monkeypatch.setattr("rll_rl.tdmpc2.runner.EpisodeMemory", FakeMemory)
     cfg = TDMPC2RunnerCfg(episode_length=0)
 
     runner = TDMPC2Runner(_RunnerEnv(), cfg, tmp_path)
@@ -161,8 +161,8 @@ def test_runner_accepts_nested_class_style_config(monkeypatch, tmp_path):
             self.cfg = algorithm_cfg
             self.device = device
 
-    monkeypatch.setattr("mmrl.tdmpc2.runner.TDMPC2", FakeAgent)
-    monkeypatch.setattr("mmrl.tdmpc2.runner.WorldModel", FakeModel)
+    monkeypatch.setattr("rll_rl.tdmpc2.runner.TDMPC2", FakeAgent)
+    monkeypatch.setattr("rll_rl.tdmpc2.runner.WorldModel", FakeModel)
     runner = TDMPC2Runner(_RunnerEnv(), TrainCfg(), tmp_path)
 
     assert runner.model.cfg.enc_dim == 256

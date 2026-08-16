@@ -1,10 +1,10 @@
 import torch
 
-from mmrl import FastSACRunner, FastSACRunnerCfg
-from mmrl.env_wrappers import EnvWrapper
-from mmrl.fastsac import FastSAC, FastSACActorCfg, OffPolicyMemoryCfg
-from mmrl.models import SquashedGaussianActor, TwinQNetwork
-from mmrl.memories import OffPolicyReplayMemory
+from rll_rl import FastSACRunner, FastSACRunnerCfg
+from rll_rl.env_wrappers import EnvWrapper
+from rll_rl.fastsac import FastSAC, FastSACActorCfg, OffPolicyMemoryCfg
+from rll_rl.models import SquashedGaussianActor, TwinQNetwork
+from rll_rl.memories import OffPolicyReplayMemory
 
 
 class _RunnerEnv(EnvWrapper):
@@ -146,7 +146,7 @@ def test_runner_builds_components_from_class_style_config(tmp_path):
     assert runner.get_inference_policy()(torch.zeros(2, 4)).shape == (2, 2)
 
 
-def test_runner_rejects_components_outside_mmrl():
+def test_runner_rejects_components_outside_rll_rl():
     cfg = FastSACRunnerCfg()
     cfg.actor.class_name = "environment.CustomActor"
 

@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from mmrl.config import (
+from rll_rl.config import (
     config_to_dict,
     get_config_value,
     require_config_value,

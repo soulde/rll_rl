@@ -13,8 +13,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from mmrl.env_wrappers.gymnasium import GymnasiumEnvWrapper
-from mmrl.fastsac import FastSACRunner, FastSACRunnerCfg, OffPolicyMemoryCfg
+from rll_rl.env_wrappers.gymnasium import GymnasiumEnvWrapper
+from rll_rl.fastsac import FastSACRunner, FastSACRunnerCfg, OffPolicyMemoryCfg
 
 
 def parse_args() -> argparse.Namespace:

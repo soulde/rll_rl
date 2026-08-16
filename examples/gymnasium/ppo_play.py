@@ -2,8 +2,8 @@
 
 import argparse
 
-from mmrl.env_wrappers import GymnasiumEnvWrapper
-from mmrl.ppo import PPORunner, PPORunnerCfg
+from rll_rl.env_wrappers import GymnasiumEnvWrapper
+from rll_rl.ppo import PPORunner, PPORunnerCfg
 
 
 def main() -> None:

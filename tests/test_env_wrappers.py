@@ -3,9 +3,9 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
-from mmrl.env_wrappers.gymnasium import GymnasiumEnvWrapper
-from mmrl.env_wrappers.isaaclab import IsaacLabEnvWrapper
-from mmrl.env_wrappers.mjlab import MJLabVectorEnvWrapper
+from rll_rl.env_wrappers.gymnasium import GymnasiumEnvWrapper
+from rll_rl.env_wrappers.isaaclab import IsaacLabEnvWrapper
+from rll_rl.env_wrappers.mjlab import MJLabVectorEnvWrapper
 
 
 class _FakeBox:
@@ -101,7 +101,7 @@ def test_gymnasium_make_delegates_to_gymnasium():
         {"make": staticmethod(lambda env_id, **kwargs: _FakeGymnasiumEnv())},
     )
     with patch(
-        "mmrl.env_wrappers.gymnasium.import_module",
+        "rll_rl.env_wrappers.gymnasium.import_module",
         return_value=fake_gymnasium,
     ):
         wrapped = GymnasiumEnvWrapper.make("Pendulum-v1", device="cpu")

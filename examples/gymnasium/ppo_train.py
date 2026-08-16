@@ -4,8 +4,8 @@ import argparse
 from datetime import datetime
 from pathlib import Path
 
-from mmrl.env_wrappers import GymnasiumEnvWrapper
-from mmrl.ppo import PPOMemoryCfg, PPORunner, PPORunnerCfg
+from rll_rl.env_wrappers import GymnasiumEnvWrapper
+from rll_rl.ppo import PPOMemoryCfg, PPORunner, PPORunnerCfg
 
 
 def main() -> None:

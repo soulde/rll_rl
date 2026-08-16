@@ -1,7 +1,7 @@
 import torch
 
-from mmrl.env_wrappers import EnvWrapper
-from mmrl.ppo import PPOAlgorithmCfg, PPOMemoryCfg, PPORunner, PPORunnerCfg
+from rll_rl.env_wrappers import EnvWrapper
+from rll_rl.ppo import PPOAlgorithmCfg, PPOMemoryCfg, PPORunner, PPORunnerCfg
 
 
 class _PPOEnv(EnvWrapper):

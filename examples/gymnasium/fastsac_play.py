@@ -2,8 +2,8 @@
 
 import argparse
 
-from mmrl.env_wrappers.gymnasium import GymnasiumEnvWrapper
-from mmrl.fastsac import FastSAC, FastSACRunnerCfg
+from rll_rl.env_wrappers.gymnasium import GymnasiumEnvWrapper
+from rll_rl.fastsac import FastSAC, FastSACRunnerCfg
 
 
 def parse_args() -> argparse.Namespace:

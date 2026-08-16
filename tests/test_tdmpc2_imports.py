@@ -1,7 +1,7 @@
 import torch
 
-from mmrl.models import Model, WorldModel
-from mmrl.tdmpc2 import (
+from rll_rl.models import Model, WorldModel
+from rll_rl.tdmpc2 import (
     EpisodeMemoryCfg,
     TDMPC2,
     TDMPC2AlgorithmCfg,

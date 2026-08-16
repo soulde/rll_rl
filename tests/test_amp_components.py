@@ -1,7 +1,7 @@
 import torch
 
-from mmrl.memories import AMPTransitionMemory, TensorAMPDataset
-from mmrl.models import AMPDiscriminator, RunningMeanStd
+from rll_rl.memories import AMPTransitionMemory, TensorAMPDataset
+from rll_rl.models import AMPDiscriminator, RunningMeanStd
 
 
 def test_amp_transition_memory_and_tensor_dataset():

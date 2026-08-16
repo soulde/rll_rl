@@ -3,8 +3,8 @@ import pickle
 import numpy as np
 import pytest
 
-from mmrl.amp import AMPLoader
-from mmrl.amp.motion_loader import MuJoCoForwardKinematics
+from rll_rl.amp import AMPLoader
+from rll_rl.amp.motion_loader import MuJoCoForwardKinematics
 
 
 class _FakeKinematics:

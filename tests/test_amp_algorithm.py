@@ -1,9 +1,9 @@
 import torch
 
-from mmrl.amp import AMP, AMPAlgorithmCfg
-from mmrl.memories import OnPolicyRolloutMemory, TensorAMPDataset
-from mmrl.models import AMPDiscriminator
-from mmrl.ppo import ActorCritic, PPOActorCriticCfg
+from rll_rl.amp import AMP, AMPAlgorithmCfg
+from rll_rl.memories import OnPolicyRolloutMemory, TensorAMPDataset
+from rll_rl.models import AMPDiscriminator
+from rll_rl.ppo import ActorCritic, PPOActorCriticCfg
 
 
 def test_amp_updates_ppo_and_discriminator():

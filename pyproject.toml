@@ -3,11 +3,11 @@ requires = ["setuptools>=80", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mmrl"
+name = "rll_rl"
 version = "0.1.0"
 description = "Environment-agnostic reinforcement learning algorithm package."
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.10"
 dependencies = [
   "colorama>=0.4.6",
   "tensorboard>=2.14",

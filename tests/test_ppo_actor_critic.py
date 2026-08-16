@@ -1,6 +1,6 @@
 import torch
 
-from mmrl.ppo import ActorCritic, PPOActorCriticCfg, PPORunnerCfg
+from rll_rl.ppo import ActorCritic, PPOActorCriticCfg, PPORunnerCfg
 
 
 def test_ppo_config_is_layered():

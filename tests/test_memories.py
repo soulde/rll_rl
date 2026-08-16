@@ -1,9 +1,9 @@
 import torch
 from tensordict import TensorDict
 
-from mmrl.memories.off_policy import OffPolicyBatch, OffPolicyReplayMemory
-from mmrl.memories.on_policy import OnPolicyRolloutBatch, OnPolicyRolloutMemory
-from mmrl.memories.episode import EpisodeMemory
+from rll_rl.memories.off_policy import OffPolicyBatch, OffPolicyReplayMemory
+from rll_rl.memories.on_policy import OnPolicyRolloutBatch, OnPolicyRolloutMemory
+from rll_rl.memories.episode import EpisodeMemory
 
 
 def test_off_policy_memory_samples_transitions():
