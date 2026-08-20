@@ -36,15 +36,13 @@ def load_gmr_motion(path: str | Path, joint_count: int) -> GMRMotion:
     with path.open("rb") as stream:
         payload = pickle.load(stream)
     if not isinstance(payload, Mapping):
-        raise ValueError(f"GMR motion {path}: payload must be a mapping.")
+        raise TypeError(f"GMR motion {path}: payload must be a mapping.")
     fps = float(payload.get("fps", 0.0))
     if not np.isfinite(fps) or fps <= 0.0:
         raise ValueError(f"GMR motion {path}: fps must be positive and finite.")
     root_pos = _motion_array(payload, "root_pos", path, 3)
     root_rot = _motion_array(payload, "root_rot", path, 4, len(root_pos))
-    joint_pos = _motion_array(
-        payload, "dof_pos", path, joint_count, len(root_pos)
-    )
+    joint_pos = _motion_array(payload, "dof_pos", path, joint_count, len(root_pos))
     norms = np.linalg.norm(root_rot, axis=1)
     if np.any(norms == 0.0):
         raise ValueError(f"GMR motion {path}: root_rot contains zero quaternion.")
@@ -87,6 +85,10 @@ class MuJoCoForwardKinematics:
         self._mujoco = mujoco
         urdf_path = Path(urdf_path)
         urdf_root = ET.parse(urdf_path).getroot()
+        for link in urdf_root.findall("link"):
+            for tag in ("visual", "collision"):
+                for node in link.findall(tag):
+                    link.remove(node)
         for inertia in urdf_root.findall(".//inertial/inertia"):
             inertia.attrib.update(
                 {
@@ -98,28 +100,18 @@ class MuJoCoForwardKinematics:
                     "izz": "1",
                 }
             )
-        for mesh in urdf_root.findall(".//mesh"):
-            filename = mesh.attrib.get("filename")
-            if filename and not Path(filename).is_absolute():
-                mesh.attrib["filename"] = str(
-                    (urdf_path.parent / filename).resolve()
-                )
         self.model = mujoco.MjModel.from_xml_string(
             ET.tostring(urdf_root, encoding="unicode")
         )
         self.data = mujoco.MjData(self.model)
         self.joint_addresses = []
         for name in joint_names:
-            joint_id = mujoco.mj_name2id(
-                self.model, mujoco.mjtObj.mjOBJ_JOINT, name
-            )
+            joint_id = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, name)
             if joint_id < 0:
                 raise ValueError(f"URDF has no joint named {name!r}.")
             self.joint_addresses.append(int(self.model.jnt_qposadr[joint_id]))
         link_names = {node.attrib["name"] for node in urdf_root.findall("link")}
-        child_names = {
-            node.attrib["link"] for node in urdf_root.findall("joint/child")
-        }
+        child_names = {node.attrib["link"] for node in urdf_root.findall("joint/child")}
         root_names = link_names - child_names
         if len(root_names) != 1:
             raise ValueError("AMP URDF must contain exactly one root link.")
@@ -162,18 +154,16 @@ class MuJoCoForwardKinematics:
         return body_to_world @ body_to_link
 
     def link_positions(self, joint_positions: np.ndarray) -> np.ndarray:
-        result = np.empty(
-            (len(joint_positions), len(self.links), 3), dtype=np.float64
-        )
+        result = np.empty((len(joint_positions), len(self.links), 3), dtype=np.float64)
         for frame_index, positions in enumerate(joint_positions):
             self.data.qpos[self.joint_addresses] = positions
             self._mujoco.mj_forward(self.model, self.data)
             world_to_anchor = np.linalg.inv(self._world_matrix(self.anchor))
             for link_index, resolver in enumerate(self.links):
                 link_to_world = self._world_matrix(resolver)
-                result[frame_index, link_index] = (
-                    world_to_anchor @ link_to_world
-                )[:3, 3]
+                result[frame_index, link_index] = (world_to_anchor @ link_to_world)[
+                    :3, 3
+                ]
         return result
 
 
@@ -244,9 +234,7 @@ class AMPLoader:
             anchor_base=require_config_value(cfg, "amp_anchor_base"),
             anchor_links=require_config_value(cfg, "amp_anchor_links"),
             urdf_path=require_config_value(cfg, "urdf_path"),
-            preload_transitions=require_config_value(
-                cfg, "preload_transitions"
-            ),
+            preload_transitions=require_config_value(cfg, "preload_transitions"),
             num_preload_transitions=require_config_value(
                 cfg, "amp_num_preload_transitions"
             ),
@@ -257,9 +245,7 @@ class AMPLoader:
     def observation_dim(self) -> int:
         return self._observation_dim
 
-    def sample(
-        self, batch_size: int, device: str | torch.device
-    ) -> AMPTransitionBatch:
+    def sample(self, batch_size: int, device: str | torch.device) -> AMPTransitionBatch:
         if self.preloaded is None:
             batch = self._sample_interpolated(batch_size)
         else:
@@ -269,17 +255,13 @@ class AMPLoader:
             batch = AMPTransitionBatch(
                 self.preloaded.state[indices], self.preloaded.next_state[indices]
             )
-        return AMPTransitionBatch(
-            batch.state.to(device), batch.next_state.to(device)
-        )
+        return AMPTransitionBatch(batch.state.to(device), batch.next_state.to(device))
 
     def _sample_interpolated(self, batch_size: int) -> AMPTransitionBatch:
         trajectory_ids = np.random.choice(
             len(self.trajectories), size=batch_size, p=self.weights
         )
-        states = torch.empty(
-            batch_size, self.observation_dim, device=self.device
-        )
+        states = torch.empty(batch_size, self.observation_dim, device=self.device)
         next_states = torch.empty_like(states)
         for trajectory_id in np.unique(trajectory_ids):
             indices = np.flatnonzero(trajectory_ids == trajectory_id)
@@ -316,9 +298,7 @@ def _origin_matrix(origin) -> np.ndarray:
     if origin is None:
         return np.eye(4)
     xyz = np.fromstring(origin.attrib.get("xyz", "0 0 0"), sep=" ")
-    roll, pitch, yaw = np.fromstring(
-        origin.attrib.get("rpy", "0 0 0"), sep=" "
-    )
+    roll, pitch, yaw = np.fromstring(origin.attrib.get("rpy", "0 0 0"), sep=" ")
     cr, sr = np.cos(roll), np.sin(roll)
     cp, sp = np.cos(pitch), np.sin(pitch)
     cy, sy = np.cos(yaw), np.sin(yaw)
@@ -341,9 +321,9 @@ def _angular_velocity(quaternion, frame_duration):
     norm = np.linalg.norm(relative[:, :3], axis=1)
     angle = 2.0 * np.arctan2(norm, relative[:, 3])
     valid = norm > np.finfo(np.float64).eps
-    velocity[1:][valid] = relative[valid, :3] * (
-        angle[valid] / norm[valid] / frame_duration
-    )[:, None]
+    velocity[1:][valid] = (
+        relative[valid, :3] * (angle[valid] / norm[valid] / frame_duration)[:, None]
+    )
     return velocity
 
 

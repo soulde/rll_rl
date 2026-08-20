@@ -2,8 +2,14 @@
 
 from rll_rl.amp.config import (
     AMPAlgorithmCfg as AMPAlgorithmCfg,
+)
+from rll_rl.amp.config import (
     AMPDiscriminatorCfg as AMPDiscriminatorCfg,
+)
+from rll_rl.amp.config import (
     AMPMemoryCfg as AMPMemoryCfg,
+)
+from rll_rl.amp.config import (
     AMPRunnerCfg as AMPRunnerCfg,
 )
 from rll_rl.amp.motion_loader import AMPLoader as AMPLoader
@@ -11,8 +17,8 @@ from rll_rl.amp.motion_loader import AMPLoader as AMPLoader
 __all__ = [
     "AMP",
     "AMPAlgorithmCfg",
-    "AMPLoader",
     "AMPDiscriminatorCfg",
+    "AMPLoader",
     "AMPMemoryCfg",
     "AMPRunner",
     "AMPRunnerCfg",

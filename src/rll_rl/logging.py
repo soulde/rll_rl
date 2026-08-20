@@ -10,7 +10,22 @@ from pathlib import Path
 from typing import Any
 
 import torch
-from colorama import Fore, Style, init as colorama_init
+
+try:
+    from colorama import Fore, Style
+    from colorama import init as colorama_init
+except ModuleNotFoundError:  # pragma: no cover - optional terminal formatting
+
+    class _NoColor:
+        BLACK = CYAN = BLUE = GREEN = MAGENTA = RED = WHITE = YELLOW = ""
+        LIGHTBLACK_EX = LIGHTBLUE_EX = LIGHTCYAN_EX = LIGHTGREEN_EX = ""
+        LIGHTMAGENTA_EX = LIGHTRED_EX = LIGHTWHITE_EX = ""
+        BRIGHT = RESET_ALL = ""
+
+    Fore = Style = _NoColor()
+
+    def colorama_init() -> None:
+        return None
 
 
 colorama_init()
@@ -150,6 +165,7 @@ def format_training_log(
     pad: int = 40,
 ) -> str:
     """Build a PPO-style console log block."""
+
     def paint(text: str, style: str) -> str:
         return f"{style}{text}{Style.RESET_ALL}" if color else text
 
@@ -157,9 +173,7 @@ def format_training_log(
         return f"{label:>{pad}} {paint(value, style)}\n"
 
     log_string = f"{paint('#' * width, Fore.LIGHTBLACK_EX)}\n"
-    log_string += (
-        f"{paint(f' {title} '.center(width), Style.BRIGHT + Fore.CYAN)} \n\n"
-    )
+    log_string += f"{paint(f' {title} '.center(width), Style.BRIGHT + Fore.CYAN)} \n\n"
     if log_dir is not None:
         log_string += row("Log directory:", str(log_dir), Fore.CYAN)
     log_string += (
@@ -173,9 +187,7 @@ def format_training_log(
         + row("Learning time:", f"{learning_time:.3f}s", Fore.GREEN)
     )
     for name, value in (losses or {}).items():
-        log_string += row(
-            f"Mean {name} loss:", f"{scalar(value):.4f}", Fore.YELLOW
-        )
+        log_string += row(f"Mean {name} loss:", f"{scalar(value):.4f}", Fore.YELLOW)
     if mean_reward is not None:
         log_string += row(
             "Mean reward:", f"{mean_reward:.2f}", Style.BRIGHT + Fore.MAGENTA
