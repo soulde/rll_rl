@@ -87,7 +87,7 @@ def test_amp_runner_trains_saves_loads_and_plays(tmp_path, monkeypatch):
     expert = TensorAMPDataset(torch.randn(16, 3), torch.randn(16, 3))
     monkeypatch.setattr(
         "rll_rl.amp.runner.AMPLoader.from_config",
-        lambda cfg, device: expert,
+        lambda cfg, device, motion_files: expert,
     )
     runner = AMPRunner(_AMPEnv(), _cfg(), tmp_path)
 
@@ -106,7 +106,7 @@ def test_amp_runner_rejects_expert_observation_mismatch(tmp_path, monkeypatch):
     expert = TensorAMPDataset(torch.randn(8, 2), torch.randn(8, 2))
     monkeypatch.setattr(
         "rll_rl.amp.runner.AMPLoader.from_config",
-        lambda cfg, device: expert,
+        lambda cfg, device, motion_files: expert,
     )
     try:
         AMPRunner(_AMPEnv(), _cfg(), tmp_path)

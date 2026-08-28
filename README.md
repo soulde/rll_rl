@@ -15,9 +15,10 @@ register tasks, algorithms, or components in this package.
 ## Algorithms
 
 - AMP
-  - PPO with an LSGAN motion discriminator, policy transition replay,
-    expert-motion sampling, feature normalization, gradient penalty, and
-    configurable task/style reward blending.
+  - PPO with an LSGAN motion discriminator trained by a separate optimizer
+    and update loop (policy + replay vs expert), expert-motion sampling,
+    shared feature normalization, gradient penalty, logit regularization,
+    and additive task/style reward scales.
 - PPO
   - Native continuous-action implementation with clipped objectives, GAE,
     adaptive-KL scheduling, and vectorized rollout collection.
@@ -97,19 +98,22 @@ from rll_rl.amp import AMPLoader
 ### AMP Integration
 
 AMP is implemented as a PPO specialization and does not depend on RSL-RL.
-`AMPRunner` constructs its expert motion loader directly from `env.cfg.amp`:
+`AMPRunner` reads expert motion files from the train config
+(`AMPRunnerCfg.amp.motion_files`, glob patterns allowed) and the robot layout
+from `env.cfg.amp`:
 
 ```python
-runner = AMPRunner(env, AMPRunnerCfg(), log_dir)
+cfg = AMPRunnerCfg()
+cfg.amp.motion_files = ("motions/dance*.pkl",)
+runner = AMPRunner(env, cfg, log_dir)
 runner.learn()
 ```
 
-The environment-owned AMP config provides the motion and robot layout:
+The environment-owned AMP config provides the robot layout:
 
 ```python
 class AMPCfg:
     dt = 0.02
-    amp_motion_files = ("motions/walk.pkl",)
     amp_motion_weights = {"walk.pkl": 1.0}
     joint_names = (...,)
     amp_anchor_base = "base"
@@ -119,11 +123,11 @@ class AMPCfg:
     amp_num_preload_transitions = 1_000_000
 ```
 
-The loader validates GMR pickle motions, derives velocities, computes
+The loader resolves glob patterns, validates GMR pickle motions, derives velocities, computes
 anchor-relative link positions from the URDF, builds the shared AMP feature
 layout, applies motion weights, interpolates frames, and optionally preloads
-transitions. These fields are required in `env.cfg.amp`; alternative aliases
-are not accepted.
+transitions. The layout fields above are required in `env.cfg.amp`;
+alternative aliases are not accepted.
 
 Custom wrappers without observation-group support may implement:
 

@@ -23,7 +23,7 @@ def test_amp_discriminator_reward_penalty_and_normalizer():
     next_state = torch.randn(6, 3)
 
     assert discriminator(state, next_state).shape == (6, 1)
-    assert discriminator.style_reward(state, next_state, 0.2).min() >= 0
+    assert discriminator.style_reward(state, next_state).min() >= 0
     discriminator.gradient_penalty(state, next_state).backward()
 
     normalizer = RunningMeanStd(3)

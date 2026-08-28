@@ -33,7 +33,6 @@ def test_amp_loader_builds_and_samples_expert_transitions(tmp_path):
 
     class AMPCfg:
         dt = 0.1
-        amp_motion_files = (motion_path,)
         amp_motion_weights = {"walk.pkl": 2.0}
         joint_names = ("joint_a", "joint_b")
         amp_anchor_base = "base"
@@ -43,7 +42,7 @@ def test_amp_loader_builds_and_samples_expert_transitions(tmp_path):
         amp_num_preload_transitions = 16
 
     loader = AMPLoader.from_config(
-        AMPCfg(), "cpu", forward_kinematics_factory=_FakeKinematics
+        AMPCfg(), "cpu", motion_files=(motion_path,), forward_kinematics_factory=_FakeKinematics
     )
     batch = loader.sample(4, "cpu")
 

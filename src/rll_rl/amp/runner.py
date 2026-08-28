@@ -42,7 +42,10 @@ class AMPRunner(OnPolicyRunner):
         amp_cfg = get_config_value(env.unwrapped, "cfg.amp")
         if amp_cfg is None:
             raise KeyError("AMP environments must provide env.cfg.amp.")
-        expert_source = AMPLoader.from_config(amp_cfg, self.device)
+        motion_files = get_config_value(self.cfg, "amp.motion_files")
+        expert_source = AMPLoader.from_config(
+            amp_cfg, self.device, motion_files=motion_files
+        )
         amp_observation_dim = int(amp_observation.shape[-1])
         if expert_source.observation_dim != amp_observation_dim:
             raise ValueError(
@@ -77,6 +80,7 @@ class AMPRunner(OnPolicyRunner):
             self.policy,
             self.discriminator,
             expert_source,
+            discriminator_cfg,
             amp_observation_dim,
             self.device,
         )
@@ -167,7 +171,6 @@ class AMPRunner(OnPolicyRunner):
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         num_steps = get_config_value(self.cfg, "memory.num_steps_per_env")
         algorithm_cfg = get_config_value(self.cfg, "algorithm")
-        discriminator_cfg = get_config_value(self.cfg, "discriminator")
         for _ in range(num_steps):
             action, log_prob, value = self.algorithm.act(obs, critic_obs)
             next_obs, task_reward, done, info = self.env.step(action)
@@ -186,8 +189,7 @@ class AMPRunner(OnPolicyRunner):
                 amp_obs,
                 replay_next_amp_obs,
                 task_reward,
-                discriminator_cfg.reward_scale,
-                discriminator_cfg.task_reward_lerp,
+                valid=~done,
             )
             time_outs = info.get("time_outs") if isinstance(info, dict) else None
             if time_outs is not None:
@@ -198,7 +200,7 @@ class AMPRunner(OnPolicyRunner):
                         time_outs, device=self.device, dtype=torch.float32
                     )
                 )
-            self.algorithm.add_amp_transition(amp_obs, replay_next_amp_obs)
+            self.algorithm.add_amp_transition(amp_obs, replay_next_amp_obs, valid=~done)
             self.memory.add(
                 obs,
                 action,
@@ -376,6 +378,9 @@ class AMPRunner(OnPolicyRunner):
                 "discriminator": self.discriminator.state_dict(),
                 "normalizer": self.algorithm.normalizer.state_dict(),
                 "optimizer": self.algorithm.optimizer.state_dict(),
+                "amp_discriminator_optimizer": (
+                    self.algorithm.discriminator_optimizer.state_dict()
+                ),
                 "iteration": self.current_iteration,
                 "cfg": config_to_dict(self.cfg),
             },
@@ -388,4 +393,8 @@ class AMPRunner(OnPolicyRunner):
         self.discriminator.load_state_dict(checkpoint["discriminator"])
         self.algorithm.normalizer.load_state_dict(checkpoint["normalizer"])
         self.algorithm.optimizer.load_state_dict(checkpoint["optimizer"])
+        if "amp_discriminator_optimizer" in checkpoint:
+            self.algorithm.discriminator_optimizer.load_state_dict(
+                checkpoint["amp_discriminator_optimizer"]
+            )
         self.current_iteration = int(checkpoint.get("iteration", 0))

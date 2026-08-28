@@ -10,17 +10,28 @@ from rll_rl.ppo.config import PPOActorCriticCfg, PPOAlgorithmCfg
 class AMPAlgorithmCfg(PPOAlgorithmCfg):
     class_name: str = "AMP"
     amp_replay_capacity: int = 1_000_000
-    gradient_penalty_coef: float = 10.0
-    discriminator_weight_decay: float = 1e-3
-    discriminator_head_weight_decay: float = 1e-1
+    task_reward_scale: float = 0.0
+    style_reward_scale: float = 1.0
 
 
 @dataclass
 class AMPDiscriminatorCfg:
     class_name: str = "AMPDiscriminator"
     hidden_dims: tuple[int, ...] = (1024, 512)
-    reward_scale: float = 0.2
-    task_reward_lerp: float = 0.8
+    learning_rate: float = 5.0e-4
+    batch_size: int = 4096
+    updates: int = 4
+    loss_scale: float = 5.0
+    logit_regularization_scale: float = 0.05
+    gradient_penalty_scale: float = 5.0
+    weight_decay_scale: float = 1.0e-4
+
+
+@dataclass
+class AMPMotionCfg:
+    """Expert motion data source; may contain glob patterns."""
+
+    motion_files: tuple[str, ...] = ()
 
 
 @dataclass
@@ -49,4 +60,5 @@ class AMPRunnerCfg:
         default_factory=AMPDiscriminatorCfg
     )
     memory: AMPMemoryCfg = field(default_factory=AMPMemoryCfg)
+    amp: AMPMotionCfg = field(default_factory=AMPMotionCfg)
     logger: LoggerCfg = field(default_factory=LoggerCfg)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import glob
 import pickle
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping, Sequence
@@ -167,6 +168,21 @@ class MuJoCoForwardKinematics:
         return result
 
 
+def _resolve_motion_files(specs: Sequence[str | Path]) -> tuple[Path, ...]:
+    """Expand glob patterns so discovery happens at loader (dataloader) time."""
+    resolved: list[Path] = []
+    for spec in specs:
+        spec_path = Path(spec).expanduser()
+        matches = sorted(Path(p) for p in glob.glob(str(spec_path)))
+        if not any(ch in str(spec_path) for ch in "*?["):
+            resolved.append(spec_path)
+        else:
+            if not matches:
+                raise FileNotFoundError(f"No AMP motion files match pattern: {spec_path}")
+            resolved.extend(matches)
+    return tuple(dict.fromkeys(resolved))
+
+
 class AMPLoader:
     """Weighted expert transition source built from environment AMP config."""
 
@@ -187,7 +203,7 @@ class AMPLoader:
     ) -> None:
         self.device = torch.device(device)
         self.time_between_frames = float(time_between_frames)
-        self.motion_files = tuple(Path(path) for path in motion_files)
+        self.motion_files = _resolve_motion_files(motion_files)
         if not self.motion_files:
             raise ValueError("cfg.amp.motion_files cannot be empty.")
         self.weights = _motion_weights(self.motion_files, motion_weights)
@@ -222,13 +238,23 @@ class AMPLoader:
         cls,
         cfg: Any,
         device: str | torch.device,
+        motion_files: Sequence[str | Path],
         forward_kinematics_factory=MuJoCoForwardKinematics,
     ) -> AMPLoader:
-        """Construct from the environment-owned ``cfg.amp`` object."""
+        """Construct from the environment-owned ``cfg.amp`` object.
+
+        ``motion_files`` comes from the runner/train config and may contain
+        glob patterns, resolved here at dataloader time.
+        """
+        if not motion_files:
+            raise KeyError(
+                "AMP motion files must be declared in the train config "
+                "(amp.motion_files)."
+            )
         return cls(
             device=device,
             time_between_frames=require_config_value(cfg, "dt"),
-            motion_files=require_config_value(cfg, "amp_motion_files"),
+            motion_files=motion_files,
             motion_weights=require_config_value(cfg, "amp_motion_weights"),
             joint_names=require_config_value(cfg, "joint_names"),
             anchor_base=require_config_value(cfg, "amp_anchor_base"),

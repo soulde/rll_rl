@@ -21,7 +21,7 @@ class AMPDiscriminator(Model):
         layers: list[nn.Module] = []
         input_dim = observation_dim * 2
         for hidden_dim in hidden_dims:
-            layers.extend((nn.Linear(input_dim, hidden_dim), nn.LeakyReLU()))
+            layers.extend((nn.Linear(input_dim, hidden_dim), nn.ReLU()))
             input_dim = hidden_dim
         self.trunk = nn.Sequential(*layers)
         self.head = nn.Linear(input_dim, 1)
@@ -53,10 +53,10 @@ class AMPDiscriminator(Model):
         self,
         state: torch.Tensor,
         next_state: torch.Tensor,
-        scale: float,
     ) -> torch.Tensor:
+        """Bounded least-squares GAN style reward."""
         prediction = self(state, next_state)
-        return scale * (1.0 - 0.25 * (prediction - 1.0).square()).clamp_min(0.0)
+        return (1.0 - 0.25 * (prediction - 1.0).square()).clamp_min(0.0)
 
 
 class RunningMeanStd(nn.Module):

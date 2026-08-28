@@ -1,6 +1,6 @@
 import torch
 
-from rll_rl.amp import AMP, AMPAlgorithmCfg
+from rll_rl.amp import AMP, AMPAlgorithmCfg, AMPDiscriminatorCfg
 from rll_rl.memories import OnPolicyRolloutMemory, TensorAMPDataset
 from rll_rl.models import AMPDiscriminator
 from rll_rl.ppo import ActorCritic, PPOActorCriticCfg
@@ -12,6 +12,7 @@ def test_amp_updates_ppo_and_discriminator():
         num_mini_batches=1,
         amp_replay_capacity=32,
     )
+    discriminator_cfg = AMPDiscriminatorCfg(batch_size=4, updates=2)
     policy_cfg = PPOActorCriticCfg(
         actor_hidden_dims=(8,), critic_hidden_dims=(8,)
     )
@@ -22,6 +23,7 @@ def test_amp_updates_ppo_and_discriminator():
         policy,
         AMPDiscriminator(3, (8,)),
         expert,
+        discriminator_cfg,
         amp_observation_dim=3,
         device="cpu",
     )
@@ -43,9 +45,10 @@ def test_amp_updates_ppo_and_discriminator():
 
     metrics = amp.update(memory)
 
-    assert "amp_loss" in metrics
+    assert "amp_discriminator" in metrics
+    assert "amp_prediction" in metrics
     assert "amp_gradient_penalty" in metrics
     reward, style_reward = amp.combine_rewards(
-        torch.randn(2, 3), torch.randn(2, 3), torch.ones(2), 0.2, 0.8
+        torch.randn(2, 3), torch.randn(2, 3), torch.ones(2)
     )
     assert reward.shape == style_reward.shape == (2,)
