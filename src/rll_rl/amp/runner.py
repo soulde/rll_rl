@@ -7,6 +7,8 @@ from time import time
 import torch
 
 from rll_rl.amp.amp import AMP
+import os
+
 from rll_rl.amp.motion_loader import AMPLoader
 from rll_rl.config import config_to_dict, get_config_value
 from rll_rl.env_wrappers import EnvWrapper
@@ -43,9 +45,21 @@ class AMPRunner(OnPolicyRunner):
         if amp_cfg is None:
             raise KeyError("AMP environments must provide env.cfg.amp.")
         motion_files = get_config_value(self.cfg, "amp.motion_files")
-        expert_source = AMPLoader.from_config(
-            amp_cfg, self.device, motion_files=motion_files
-        )
+        if motion_files and all(str(path).endswith(".npz") for path in motion_files):
+            # BeyondMimic NPZ datasets (synced from rsl_rl): body/joint name
+            # metadata inside the files drives the expert observations.
+            from rll_rl.amp.motion_dataset import MotionDataset
+
+            expert_source = MotionDataset(
+                motion_dir=os.path.commonpath(map(str, motion_files)),
+                device=self.device,
+                motion_files=[os.path.basename(str(path)) for path in motion_files],
+                key_body_names=getattr(amp_cfg, "key_body_names", None),
+            )
+        else:
+            expert_source = AMPLoader.from_config(
+                amp_cfg, self.device, motion_files=motion_files
+            )
         amp_observation_dim = int(amp_observation.shape[-1])
         if expert_source.observation_dim != amp_observation_dim:
             raise ValueError(

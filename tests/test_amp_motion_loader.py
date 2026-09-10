@@ -83,3 +83,29 @@ def test_mujoco_fk_resolves_fixed_amp_links(tmp_path):
 
     assert positions.shape == (2, 1, 3)
     np.testing.assert_allclose(positions[:, 0], [[0, 0, -1], [0, 0, -1]])
+
+
+def test_npz_motion_dataset_sample(tmp_path):
+    """BeyondMimic NPZ dataset (synced from rsl_rl) serves expert batches."""
+    import numpy as np
+    import torch
+
+    from rll_rl.amp.motion_dataset import MotionDataset
+
+    payload = {
+        "fps": np.array([50]),
+        "joint_pos": np.zeros((3, 2), dtype=np.float32),
+        "joint_vel": np.zeros((3, 2), dtype=np.float32),
+        "body_pos_w": np.zeros((3, 1, 3), dtype=np.float32),
+        "body_quat_w": np.tile(np.array([1.0, 0, 0, 0], dtype=np.float32), (3, 1, 1)),
+        "body_lin_vel_w": np.zeros((3, 1, 3), dtype=np.float32),
+        "body_ang_vel_w": np.zeros((3, 1, 3), dtype=np.float32),
+        "body_names": np.asarray(["base"]),
+        "joint_names": np.asarray(["joint_a", "joint_b"]),
+    }
+    np.savez(tmp_path / "walk.npz", **payload)
+
+    dataset = MotionDataset(str(tmp_path), device="cpu")
+    batch = dataset.sample(8, torch.device("cpu"))
+    assert batch.state.shape == (8, dataset.observation_dim)
+    assert batch.next_state.shape == batch.state.shape
