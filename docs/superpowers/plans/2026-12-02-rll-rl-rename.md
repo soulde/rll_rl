@@ -87,8 +87,8 @@
 - Existing remote repository: `soulde/rll_rl` (public, current `main` `4854d062`)
 - Release tag: `v0.1.0`
 
-- [ ] Review the full diff and consistency scans on `develop`; record any skipped verification clearly.
-- [ ] Promote the completed `develop` state to `main` as requested.
+- [x] Review the full diff and consistency scans on `develop`; record skipped runtime verification (tests and rendered docs were not run).
+- [x] Promote the completed `develop` tree to `main` as requested, with the existing remote `main` commit retained as an ancestor.
 - [ ] Push local `develop` and replace remote `main` with the renamed fork's tree, preserving the existing remote `main` commit as an ancestor.
 - [ ] Create GitHub Release `v0.1.0` with release notes listing six algorithm classes and the separate DAgger method.
 - [ ] If no authenticated GitHub write path succeeds, leave the local `develop`/`main` state ready and report the exact push or release operation that remains pending.
