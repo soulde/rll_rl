@@ -89,9 +89,12 @@ In the following sections, we list the available settings for each configuration
 Runner Configuration
 --------------------
 
-Currently, RLL-RL implements two runner classes:
-:class:`~rll_rl.runners.on_policy_runner.OnPolicyRunner` and
-:class:`~rll_rl.runners.distillation_runner.DistillationRunner`, which are configured as follows.
+RLL-RL provides five runner classes: :class:`~rll_rl.runners.on_policy_runner.OnPolicyRunner`,
+:class:`~rll_rl.runners.distillation_runner.DistillationRunner`,
+:class:`~rll_rl.runners.dagger_runner.DaggerRunner`,
+:class:`~rll_rl.runners.dagger_on_policy_runner.DaggerOnPolicyRunner`, and
+:class:`~rll_rl.runners.off_policy_runner.OffPolicyRunner`. Their configurations follow the same structure described
+below, with runner-specific settings documented alongside each runner.
 
 OnPolicyRunner
 ^^^^^^^^^^^^^^
