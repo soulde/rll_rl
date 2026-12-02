@@ -1,6 +1,6 @@
 import torch
 
-from rsl_rl.models import ConditionalVAE
+from rll_rl.models import ConditionalVAE
 
 
 def test_conditional_vae_returns_reconstruction_and_kl_loss() -> None:

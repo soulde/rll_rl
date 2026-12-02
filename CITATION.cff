@@ -1,9 +1,9 @@
 cff-version: 1.2.0
-title: "RSL-RL: A Learning Library for Robotics Research"
+title: "RLL-RL: Robot Learning Library for Reinforcement Learning"
 message: "If you use this work, please cite the following paper."
-repository-code: "https://github.com/leggedrobotics/rsl_rl"
+repository-code: "https://github.com/soulde/rll_rl"
 license: BSD-3-Clause
-version: 5.5.1
+version: 0.1.0
 type: software
 authors:
   - family-names: Schwarke
@@ -18,7 +18,7 @@ keywords:
   - reinforcement learning
   - robotics
   - control
-  - RSL-RL
+  - RLL-RL
 preferred-citation:
   type: article
   authors:

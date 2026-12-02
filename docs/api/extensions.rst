@@ -4,7 +4,7 @@ Extensions
 Random Network Distillation
 ---------------------------
 
-.. automodule:: rsl_rl.extensions.rnd
+.. automodule:: rll_rl.extensions.rnd
    :members:
    :undoc-members:
 
@@ -12,7 +12,7 @@ Random Network Distillation
 Symmetry
 --------
 
-.. automodule:: rsl_rl.extensions.symmetry
+.. automodule:: rll_rl.extensions.symmetry
    :members:
    :undoc-members:
 

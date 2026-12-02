@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 import torch
 
-from rsl_rl.algorithms.amp import resolve_motion_dataset_class
+from rll_rl.algorithms.amp import resolve_motion_dataset_class
 
 
 def write_motion(path, **changes):

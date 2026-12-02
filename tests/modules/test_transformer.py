@@ -4,7 +4,7 @@ import torch
 
 import pytest
 
-from rsl_rl.modules import CrossAttention, SinusoidalPositionalEncoding
+from rll_rl.modules import CrossAttention, SinusoidalPositionalEncoding
 
 
 def test_positional_encoding_preserves_shape_and_is_deterministic() -> None:

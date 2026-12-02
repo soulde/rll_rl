@@ -6,7 +6,7 @@ from tensordict import TensorDict
 
 import pytest
 
-from rsl_rl.models import TransformerModel
+from rll_rl.models import TransformerModel
 
 
 def _model_inputs() -> tuple[TensorDict, dict[str, list[str]]]:
@@ -99,7 +99,7 @@ def test_transformer_model_validates_sequence_padding_mask_shape() -> None:
 
 
 def test_transformer_model_exposes_gaussian_distribution() -> None:
-    """The output distribution follows RSL-RL's Gaussian policy interface."""
+    """The output distribution follows RLL-RL's Gaussian policy interface."""
     obs, groups = _model_inputs()
     model = TransformerModel(
         obs,

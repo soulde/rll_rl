@@ -4,7 +4,7 @@ Modules
 MLP
 ---
 
-.. automodule:: rsl_rl.modules.mlp
+.. automodule:: rll_rl.modules.mlp
    :members:
    :undoc-members:
 
@@ -12,7 +12,7 @@ MLP
 RNN
 ---
 
-.. automodule:: rsl_rl.modules.rnn
+.. automodule:: rll_rl.modules.rnn
    :members:
    :undoc-members:
 
@@ -20,7 +20,7 @@ RNN
 CNN
 ---
 
-.. automodule:: rsl_rl.modules.cnn
+.. automodule:: rll_rl.modules.cnn
    :members:
    :undoc-members:
 
@@ -32,7 +32,7 @@ The Transformer building blocks operate on batch-first tensors. ``SinusoidalPosi
 features to rank-3 ``[batch, time, width]`` inputs. ``CrossAttention`` reads key/value tokens from query tokens and
 accepts optional attention and key-padding masks.
 
-.. automodule:: rsl_rl.modules.transformer
+.. automodule:: rll_rl.modules.transformer
    :members:
    :undoc-members:
 
@@ -40,7 +40,7 @@ accepts optional attention and key-padding masks.
 Normalization
 -------------
 
-.. automodule:: rsl_rl.modules.normalization
+.. automodule:: rll_rl.modules.normalization
    :members:
    :undoc-members:
 
@@ -48,6 +48,6 @@ Normalization
 Distribution
 ------------
 
-.. automodule:: rsl_rl.modules.distribution
+.. automodule:: rll_rl.modules.distribution
    :members:
    :undoc-members:

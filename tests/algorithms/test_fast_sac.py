@@ -3,10 +3,10 @@
 import torch
 from tensordict import TensorDict
 
-from rsl_rl.algorithms import FastSAC
-from rsl_rl.env import VecEnv
-from rsl_rl.models import DistributionalCritic, FastSACActor
-from rsl_rl.storage import OffPolicyBatch
+from rll_rl.algorithms import FastSAC
+from rll_rl.env import VecEnv
+from rll_rl.models import DistributionalCritic, FastSACActor
+from rll_rl.storage import OffPolicyBatch
 
 
 class _Env(VecEnv):

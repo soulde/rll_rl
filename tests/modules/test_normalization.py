@@ -9,7 +9,7 @@ import torch
 
 import pytest
 
-from rsl_rl.modules.normalization import EmpiricalDiscountedVariationNormalization, EmpiricalNormalization
+from rll_rl.modules.normalization import EmpiricalDiscountedVariationNormalization, EmpiricalNormalization
 
 
 class TestEmpiricalNormalization:

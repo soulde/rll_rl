@@ -1881,8 +1881,8 @@ wheels = [
 ]
 
 [[package]]
-name = "rsl-rl-lib"
-version = "5.4.2"
+name = "rll_rl"
+version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "gitpython" },

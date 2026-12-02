@@ -2,18 +2,18 @@ import torch
 import numpy as np
 import pytest
 
-from rsl_rl.algorithms.amp import (
+from rll_rl.algorithms.amp import (
     AMP,
     AmpReplayBuffer,
     _resolve_rsi_frame_sampler,
     compute_amp_reward,
     valid_amp_transition_mask,
 )
-from rsl_rl.datasets import MotionDataset
+from rll_rl.datasets import MotionDataset
 
 
 def test_beyondmimic_motion_dataset_uses_shared_base():
-    from rsl_rl.datasets.base_motion_dataset import BaseMotionDataset
+    from rll_rl.datasets.base_motion_dataset import BaseMotionDataset
 
     assert issubclass(MotionDataset, BaseMotionDataset)
 
@@ -55,7 +55,7 @@ def _write_soma_npz(path, *, joint_names=None, body_names=None, frames=3, zero_p
 
 
 def test_soma_motion_dataset_requires_embedded_name_contract(tmp_path):
-    from rsl_rl.datasets.soma_motion_dataset import SomaMotionDataset
+    from rll_rl.datasets.soma_motion_dataset import SomaMotionDataset
 
     _write_soma_npz(tmp_path / "walk.npz")
     with np.load(tmp_path / "walk.npz") as data:
@@ -69,7 +69,7 @@ def test_soma_motion_dataset_requires_embedded_name_contract(tmp_path):
 
 
 def test_soma_motion_dataset_accepts_configured_body_order_and_keeps_adjacent_frames(tmp_path):
-    from rsl_rl.datasets.soma_motion_dataset import SomaMotionDataset
+    from rll_rl.datasets.soma_motion_dataset import SomaMotionDataset
 
     _write_soma_npz(tmp_path / "walk.npz")
     dataset = SomaMotionDataset(
@@ -88,7 +88,7 @@ def test_soma_motion_dataset_accepts_configured_body_order_and_keeps_adjacent_fr
 
 
 def test_soma_motion_dataset_supports_single_frame_rsi_only_source(tmp_path):
-    from rsl_rl.datasets.soma_motion_dataset import SomaMotionDataset
+    from rll_rl.datasets.soma_motion_dataset import SomaMotionDataset
 
     expert_dir = tmp_path / "expert"
     rsi_dir = tmp_path / "rsi"
@@ -130,7 +130,7 @@ def test_soma_motion_dataset_supports_single_frame_rsi_only_source(tmp_path):
 
 
 def test_rsi_support_height_adjustment_is_cached_separately_from_motion_data(tmp_path):
-    from rsl_rl.datasets.soma_motion_dataset import SomaMotionDataset
+    from rll_rl.datasets.soma_motion_dataset import SomaMotionDataset
 
     path = tmp_path / "walk.npz"
     _write_soma_npz(path, frames=3)
@@ -162,7 +162,7 @@ def test_rsi_support_height_adjustment_is_cached_separately_from_motion_data(tmp
 
 
 def test_motion_dataset_set_validate_filters_transitions_and_attaches_aligned_reset_fields(tmp_path):
-    from rsl_rl.datasets.soma_motion_dataset import SomaMotionDataset
+    from rll_rl.datasets.soma_motion_dataset import SomaMotionDataset
 
     _write_soma_npz(tmp_path / "walk.npz", frames=3)
     dataset = SomaMotionDataset(
@@ -209,7 +209,7 @@ def test_amp_rsi_sampler_prefers_separate_dataset_and_keeps_legacy_fallback():
 def test_amp_construction_keeps_expert_and_single_frame_rsi_sources_separate(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    import rsl_rl.algorithms.amp as amp_module
+    import rll_rl.algorithms.amp as amp_module
 
     expert_dir = tmp_path / "expert"
     rsi_dir = tmp_path / "rsi"
@@ -276,7 +276,7 @@ def test_amp_construction_keeps_expert_and_single_frame_rsi_sources_separate(tmp
 
 
 def test_soma_dataset_normalizes_body_order_and_keeps_xyzw_quaternion(tmp_path):
-    from rsl_rl.datasets.soma_motion_dataset import SomaMotionDataset
+    from rll_rl.datasets.soma_motion_dataset import SomaMotionDataset
 
     source_body_names = list(reversed(SOMA_TEST_BODY_NAMES))
     body_pos = np.zeros((3, len(source_body_names), 3), dtype=np.float32)
@@ -311,7 +311,7 @@ def test_soma_dataset_normalizes_body_order_and_keeps_xyzw_quaternion(tmp_path):
 
 
 def test_soma_dataset_uses_xyzw_input_format(tmp_path):
-    from rsl_rl.datasets.soma_motion_dataset import SomaMotionDataset
+    from rll_rl.datasets.soma_motion_dataset import SomaMotionDataset
 
     _write_soma_npz(tmp_path / "walk.npz", body_names=["base_link", "left_ankle_x_link"])
     with np.load(tmp_path / "walk.npz") as data:
@@ -323,7 +323,7 @@ def test_soma_dataset_uses_xyzw_input_format(tmp_path):
 
 
 def test_soma_motion_dataset_rejects_body_name_mismatch(tmp_path):
-    from rsl_rl.datasets.soma_motion_dataset import SomaMotionDataset
+    from rll_rl.datasets.soma_motion_dataset import SomaMotionDataset
 
     mismatched = list(SOMA_TEST_BODY_NAMES)
     mismatched[0] = "not_a_robot_body"
@@ -336,15 +336,15 @@ def test_soma_motion_dataset_rejects_body_name_mismatch(tmp_path):
 
 
 def test_amp_motion_dataset_format_selects_soma_and_defaults_to_beyondmimic():
-    from rsl_rl.algorithms.amp import resolve_motion_dataset_class
-    from rsl_rl.datasets import SomaMotionDataset
+    from rll_rl.algorithms.amp import resolve_motion_dataset_class
+    from rll_rl.datasets import SomaMotionDataset
 
     assert resolve_motion_dataset_class({}) is MotionDataset
     assert resolve_motion_dataset_class({"motion_dataset_format": "soma"}) is SomaMotionDataset
 
 
 def test_amp_motion_dataset_format_rejects_unknown_format():
-    from rsl_rl.algorithms.amp import resolve_motion_dataset_class
+    from rll_rl.algorithms.amp import resolve_motion_dataset_class
 
     with pytest.raises(ValueError, match="Unknown AMP motion dataset format"):
         resolve_motion_dataset_class({"motion_dataset_format": "unknown"})

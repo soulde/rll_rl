@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from rsl_rl.storage import EpisodeReplayBuffer
+from rll_rl.storage import EpisodeReplayBuffer
 
 
 def _add_steps(buffer: EpisodeReplayBuffer, env_id: int, offset: float, count: int, terminate: bool = True) -> None:

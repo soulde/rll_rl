@@ -5,8 +5,8 @@ from tensordict import TensorDict
 
 import onnx
 
-from rsl_rl.models import CNNModel
-from rsl_rl.runners.cnn_export import export_cnn_policy_pair
+from rll_rl.models import CNNModel
+from rll_rl.runners.cnn_export import export_cnn_policy_pair
 
 
 def test_split_cnn_export_honors_requested_opset(tmp_path) -> None:

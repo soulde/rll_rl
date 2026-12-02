@@ -2,8 +2,8 @@
 
 import torch
 
-from rsl_rl.models.tdmpc2 import TDMPC2WorldModel
-from rsl_rl.models.tdmpc2.math import two_hot, two_hot_inv
+from rll_rl.models.tdmpc2 import TDMPC2WorldModel
+from rll_rl.models.tdmpc2.math import two_hot, two_hot_inv
 
 
 def _cfg(episodic: bool = True) -> dict:

@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from rsl_rl.storage import OffPolicyReplayBuffer
+from rll_rl.storage import OffPolicyReplayBuffer
 
 
 def _transitions(start: int, count: int) -> tuple[torch.Tensor, ...]:

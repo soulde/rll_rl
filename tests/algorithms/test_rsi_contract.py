@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import torch
 
-from rsl_rl.algorithms.amp import AMP
+from rll_rl.algorithms.amp import AMP
 
 
 def test_sample_rsi_has_only_fixed_state_fields_and_xyzw_quaternions():

@@ -1,8 +1,8 @@
 import torch
 from tensordict import TensorDict
 
-from rsl_rl.runners import DaggerRunner
-from rsl_rl.storage import BetaSchedule, DaggerStorage
+from rll_rl.runners import DaggerRunner
+from rll_rl.storage import BetaSchedule, DaggerStorage
 
 
 class CounterEnv:

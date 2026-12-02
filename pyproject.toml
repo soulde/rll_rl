@@ -3,8 +3,8 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rsl-rl-lib"
-version = "5.5.1"
+name = "rll_rl"
+version = "0.1.0"
 keywords = ["reinforcement-learning", "robotics"]
 maintainers = [
   { name="Clemens Schwarke", email="cschwarke@ethz.ch" },
@@ -40,12 +40,12 @@ wandb = ["wandb"]
 neptune = ["neptune"]
 
 [project.urls]
-Homepage = "https://github.com/leggedrobotics/rsl_rl"
-Issues = "https://github.com/leggedrobotics/rsl_rl/issues"
+Homepage = "https://github.com/soulde/rll_rl"
+Issues = "https://github.com/soulde/rll_rl/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["rsl_rl*"]
+include = ["rll_rl*"]
 
 [tool.setuptools]
 license-files = [
@@ -54,7 +54,7 @@ license-files = [
 ]
 
 [tool.pyright]
-include = ["rsl_rl"]
+include = ["rll_rl"]
 typeCheckingMode = "basic"
 pythonVersion = "3.9"
 reportOptionalMemberAccess = "none"

@@ -1,6 +1,6 @@
 import torch
 
-from rsl_rl.utils.logger import Logger
+from rll_rl.utils.logger import Logger
 
 
 class _Writer:

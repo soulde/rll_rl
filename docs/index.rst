@@ -1,4 +1,4 @@
-RSL-RL Documentation
+RLL-RL Documentation
 ====================
 
 .. toctree::
@@ -30,32 +30,25 @@ RSL-RL Documentation
    :hidden:
    :caption: Project Links
 
-   GitHub Repository <https://github.com/leggedrobotics/rsl_rl>
-   PyPI Package <https://pypi.org/project/rsl-rl-lib/>
-   Extras Documentation <https://leggedrobotics.github.io/rsl_rl/extras/>
+   GitHub Repository <https://github.com/soulde/rll_rl>
 
-**RSL-RL** is a GPU-accelerated, lightweight learning library for robotics research. Its compact design allows 
-researchers to prototype and test new ideas without the overhead of modifying large, complex libraries. RSL-RL can also 
-be used out-of-the-box by installing it via `PyPI <https://pypi.org/project/rsl-rl-lib/>`_, supports multi-GPU training 
-and features common algorithms for robot learning.
-
-.. note::
-   Additional algorithms, models, and more, mainly contributed by the community, can be found on the ``extras`` branch. 
-   This allows us to keep the core library on ``main`` minimal and easy to start with. To see a list of the additional 
-   features, please check the `Extras Documentation <https://leggedrobotics.github.io/rsl_rl/extras/>`_.
+**RLL-RL** is a GPU-accelerated, lightweight learning library for robotics research. Its compact design allows
+researchers to prototype and test new ideas without the overhead of modifying large, complex libraries. It supports
+multi-GPU training and includes on-policy, off-policy, and teacher-student methods.
 
 Key Features
 ------------
 
 - **Minimal, readable codebase** with clear extension points for rapid prototyping.
-- **Robotics-first methods** including PPO and Student-Teacher Distillation.
+- **Multiple on- and off-policy methods:** PPO, AMP, DistillationPPO, FastSAC, and TD-MPC2.
+- **Teacher-student training:** Distillation plus DAgger data aggregation through dedicated runners.
 - **High-throughput training** with native Multi-GPU support.
 - **Proven performance** in numerous research publications.
 
 Learning Environments
 ---------------------
 
-RSL-RL is currently used by the following robot learning libraries:
+Related robot learning libraries include:
 
 - `Isaac Lab <https://github.com/isaac-sim/IsaacLab>`_ (built on top of NVIDIA Isaac Sim)
 - `Legged Gym <https://github.com/leggedrobotics/legged_gym>`_ (built on top of NVIDIA Isaac Gym)
@@ -65,7 +58,7 @@ RSL-RL is currently used by the following robot learning libraries:
 Citation
 --------
 
-If you use RSL-RL in your research, please cite the `paper <https://arxiv.org/abs/2509.10771>`_:
+This project builds on the research described in the original `RSL-RL paper <https://arxiv.org/abs/2509.10771>`_:
 
 .. code-block:: text
 

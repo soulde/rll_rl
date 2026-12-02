@@ -10,7 +10,7 @@ from tensordict import TensorDict
 
 import pytest
 
-from rsl_rl.utils import check_nan
+from rll_rl.utils import check_nan
 
 
 def test_check_nan_accepts_finite_outputs() -> None:

@@ -10,7 +10,7 @@ from __future__ import annotations
 import torch
 from tensordict import TensorDict
 
-from rsl_rl.extensions.rnd import RandomNetworkDistillation
+from rll_rl.extensions.rnd import RandomNetworkDistillation
 from tests.conftest import make_obs
 
 NUM_ENVS = 8

@@ -2,7 +2,7 @@ import torch
 import pytest
 from tensordict import TensorDict
 
-from rsl_rl.storage import BetaSchedule, DaggerStorage
+from rll_rl.storage import BetaSchedule, DaggerStorage
 
 
 def test_beta_schedule_is_monotonic_and_clamped() -> None:

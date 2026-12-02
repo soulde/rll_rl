@@ -1,6 +1,6 @@
 import torch
 
-from rsl_rl.models import ConditionalDiffusionModel, DiffusionSchedule
+from rll_rl.models import ConditionalDiffusionModel, DiffusionSchedule
 
 
 def test_diffusion_schedule_add_noise_preserves_shape() -> None:

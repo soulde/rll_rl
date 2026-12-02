@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import torch
 
-from rsl_rl.datasets import MotionDataset, SomaMotionDataset
+from rll_rl.datasets import MotionDataset, SomaMotionDataset
 
 
 @pytest.mark.parametrize("source_order", ["xyzw", "wxyz"])

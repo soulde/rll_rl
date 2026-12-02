@@ -1,4 +1,4 @@
-# RSL-RL Maintainers and Contributors
+# RLL-RL Maintainers and Contributors
 
 This is the official list of developers and contributors.
 

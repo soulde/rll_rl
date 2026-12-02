@@ -19,9 +19,9 @@ from typing import Any
 
 import pytest
 
-from rsl_rl.algorithms.ppo import PPO
-from rsl_rl.storage import RolloutStorage
-from rsl_rl.utils import reduce_gradients_in_buckets
+from rll_rl.algorithms.ppo import PPO
+from rll_rl.storage import RolloutStorage
+from rll_rl.utils import reduce_gradients_in_buckets
 from tests.algorithms.test_distillation import _fill_distillation_storage, _make_distillation_setup
 from tests.algorithms.test_ppo import NUM_ENVS, NUM_STEPS, OBS_DIM, _build_ppo
 from tests.conftest import make_obs

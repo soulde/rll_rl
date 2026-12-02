@@ -1,25 +1,20 @@
-# RSL-RL
+# RLL-RL
 
-**RSL-RL** is a GPU-accelerated, lightweight learning library for robotics research. Its compact design allows
-researchers to prototype and test new ideas without the overhead of modifying large, complex libraries. RSL-RL can also
-be used out-of-the-box by installing it via [PyPI](https://pypi.org/project/rsl-rl-lib/), supports multi-GPU training,
-and features common algorithms for robot learning.
-
-> Additional algorithms, models, and more, mainly contributed by the community, can be found on the
-> [`extras`](https://github.com/leggedrobotics/rsl_rl/tree/extras) branch. This allows us to keep the core library on
-> `main` minimal and easy to start with. To see a list of the additional features, please check the
-> [Extras Documentation](https://leggedrobotics.github.io/rsl_rl/extras/).
+**RLL-RL** is a GPU-accelerated, lightweight learning library for robotics research. Its compact design allows
+researchers to prototype and test new ideas without the overhead of modifying large, complex libraries. It supports
+multi-GPU training and includes on-policy, off-policy, and teacher-student methods.
 
 ## Key Features
 
 - **Minimal, readable codebase** with clear extension points for rapid prototyping.
-- **Robotics-first methods** including PPO and Student-Teacher Distillation.
+- **Multiple on- and off-policy methods:** PPO, AMP, DistillationPPO, FastSAC, and TD-MPC2.
+- **Teacher-student training:** Distillation plus DAgger data aggregation through dedicated runners.
 - **High-throughput training** with native Multi-GPU support.
 - **Proven performance** in numerous research publications.
 
 ## Learning Environments
 
-RSL-RL is currently used by the following robot learning libraries:
+Related robot learning libraries include:
 
 - [Isaac Lab](https://github.com/isaac-sim/IsaacLab) (built on top of NVIDIA Isaac Sim)
 - [Legged Gym](https://github.com/leggedrobotics/legged_gym) (built on top of NVIDIA Isaac Gym)
@@ -28,21 +23,21 @@ RSL-RL is currently used by the following robot learning libraries:
 
 ## Installation
 
-Before installing RSL-RL, ensure that Python `3.9+` is available. It is recommended to install the library in a virtual
+Before installing RLL-RL, ensure that Python `3.9+` is available. It is recommended to install the library in a virtual
 environment (e.g. using `venv` or `conda`), which is often already created by the used environment library (e.g.
-Isaac Lab). If so, make sure to activate it before installing RSL-RL.
+Isaac Lab). If so, make sure to activate it before installing RLL-RL.
 
-### Installing RSL-RL as a dependency
+### Installing RLL-RL as a dependency
 
 ```bash
-pip install rsl-rl-lib
+pip install git+https://github.com/soulde/rll_rl.git@v0.1.0
 ```
 
-### Installing RSL-RL for development
+### Installing RLL-RL for development
 
 ```bash
-git clone https://github.com/leggedrobotics/rsl_rl
-cd rsl_rl
+git clone https://github.com/soulde/rll_rl
+cd rll_rl
 pip install -e .
 ```
 
@@ -56,7 +51,7 @@ expert transitions. If `rsi_motion_dir` is omitted, RSI continues to sample from
 
 ## Citation
 
-If you use RSL-RL in your research, please cite the [paper](https://arxiv.org/abs/2509.10771):
+This project builds on the research described in the original [RSL-RL paper](https://arxiv.org/abs/2509.10771):
 
 ```text
 @article{schwarke2025rslrl,

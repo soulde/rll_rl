@@ -8,7 +8,7 @@
 import math
 import torch
 
-from rsl_rl.modules.distribution import BetaDistribution, GaussianDistribution, HeteroscedasticGaussianDistribution
+from rll_rl.modules.distribution import BetaDistribution, GaussianDistribution, HeteroscedasticGaussianDistribution
 
 
 class TestGaussianDistribution:

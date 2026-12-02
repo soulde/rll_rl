@@ -3,8 +3,8 @@
 import torch
 from tensordict import TensorDict
 
-from rsl_rl.algorithms import TDMPC2
-from rsl_rl.env import VecEnv
+from rll_rl.algorithms import TDMPC2
+from rll_rl.env import VecEnv
 
 
 class _Env(VecEnv):

@@ -10,9 +10,9 @@ from __future__ import annotations
 import torch
 from tensordict import TensorDict
 
-from rsl_rl.extensions.symmetry import Symmetry
-from rsl_rl.models import MLPModel
-from rsl_rl.storage import RolloutStorage
+from rll_rl.extensions.symmetry import Symmetry
+from rll_rl.models import MLPModel
+from rll_rl.storage import RolloutStorage
 from tests.conftest import make_obs
 
 NUM_ENVS = 4

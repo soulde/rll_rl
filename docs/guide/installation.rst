@@ -1,22 +1,22 @@
 Installation
 ============
 
-Before installing RSL-RL, ensure that Python ``3.9+`` is available. It is recommended to install the library in a 
+Before installing RLL-RL, ensure that Python ``3.9+`` is available. It is recommended to install the library in a
 virtual environment (e.g. using ``venv`` or ``conda``), which is often already created by the used environment library 
-(e.g. Isaac Lab). If so, make sure to activate it before installing RSL-RL.
+(e.g. Isaac Lab). If so, make sure to activate it before installing RLL-RL.
 
-Installing RSL-RL as a dependency
+Installing RLL-RL as a dependency
 ---------------------------------
 
 .. code-block:: bash
 
-   pip install rsl-rl-lib
+   pip install git+https://github.com/soulde/rll_rl.git@v0.1.0
 
-Installing RSL-RL for development
+Installing RLL-RL for development
 ---------------------------------
 
 .. code-block:: bash
 
-   git clone https://github.com/leggedrobotics/rsl_rl
-   cd rsl_rl
+   git clone https://github.com/soulde/rll_rl
+   cd rll_rl
    pip install -e .

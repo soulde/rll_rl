@@ -13,9 +13,9 @@ from tensordict import TensorDict
 
 import pytest
 
-from rsl_rl.algorithms.distillation import Distillation
-from rsl_rl.models import MLPModel
-from rsl_rl.storage import RolloutStorage
+from rll_rl.algorithms.distillation import Distillation
+from rll_rl.models import MLPModel
+from rll_rl.storage import RolloutStorage
 from tests.conftest import make_obs
 
 NUM_ENVS = 4

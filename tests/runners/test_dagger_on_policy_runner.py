@@ -5,7 +5,7 @@ from pathlib import Path
 from tensordict import TensorDict
 from typing import ClassVar
 
-from rsl_rl.runners import DaggerOnPolicyRunner
+from rll_rl.runners import DaggerOnPolicyRunner
 
 
 class DummyEnv:

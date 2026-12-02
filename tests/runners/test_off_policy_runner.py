@@ -3,8 +3,8 @@
 import torch
 from tensordict import TensorDict
 
-from rsl_rl.env import VecEnv
-from rsl_rl.runners import OffPolicyRunner
+from rll_rl.env import VecEnv
+from rll_rl.runners import OffPolicyRunner
 
 
 class _Policy(torch.nn.Module):
@@ -81,7 +81,7 @@ def _cfg() -> dict:
 
 
 def test_runner_warms_up_and_schedules_updates(monkeypatch) -> None:
-    from rsl_rl.runners import off_policy_runner
+    from rll_rl.runners import off_policy_runner
 
     _Algorithm.instances.clear()
     monkeypatch.setattr(off_policy_runner, "resolve_callable", lambda name: _Algorithm)
@@ -94,7 +94,7 @@ def test_runner_warms_up_and_schedules_updates(monkeypatch) -> None:
 
 
 def test_runner_save_load_and_inference_policy(tmp_path, monkeypatch) -> None:
-    from rsl_rl.runners import off_policy_runner
+    from rll_rl.runners import off_policy_runner
 
     _Algorithm.instances.clear()
     monkeypatch.setattr(off_policy_runner, "resolve_callable", lambda name: _Algorithm)
@@ -176,7 +176,7 @@ def _native_cfg(algorithm: str) -> dict:
 
 
 def test_native_algorithms_construct_train_checkpoint_and_infer(tmp_path) -> None:
-    from rsl_rl.algorithms import FastSAC, TDMPC2
+    from rll_rl.algorithms import FastSAC, TDMPC2
 
     for name, algorithm_type, obs_dim, action_dim in (
         ("FastSAC", FastSAC, 3, 2),

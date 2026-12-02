@@ -1,4 +1,4 @@
-"""Numerical AMP-Go2 contracts expressed through native RSL-RL interfaces."""
+"""Numerical AMP-Go2 contracts expressed through native RLL-RL interfaces."""
 
 import copy
 
@@ -7,8 +7,8 @@ import pytest
 import torch
 from tensordict import TensorDict
 
-from rsl_rl.algorithms.amp import AMP, AmpNormalizer
-from rsl_rl.storage import RolloutStorage
+from rll_rl.algorithms.amp import AMP, AmpNormalizer
+from rll_rl.storage import RolloutStorage
 from tests.algorithms.test_ppo import _make_actor, _make_critic
 
 

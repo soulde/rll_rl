@@ -3,14 +3,14 @@ Algorithms
 PPO
 ---
 
-.. automodule:: rsl_rl.algorithms.ppo
+.. automodule:: rll_rl.algorithms.ppo
    :members:
    :undoc-members:
 
 AMP
 ---
 
-.. automodule:: rsl_rl.algorithms.amp
+.. automodule:: rll_rl.algorithms.amp
    :members:
    :undoc-members:
 
@@ -65,7 +65,14 @@ Missing terminal states raise an error; Isaac Lab wrappers should enable
 Distillation
 ------------
 
-.. automodule:: rsl_rl.algorithms.distillation
+.. automodule:: rll_rl.algorithms.distillation
+   :members:
+   :undoc-members:
+
+DistillationPPO
+---------------
+
+.. automodule:: rll_rl.algorithms.distillation_ppo
    :members:
    :undoc-members:
 
@@ -95,7 +102,7 @@ Dimensions must match ``6 + joint_position_width + joint_velocity_width + 3 * ke
 The setting applies to all motion loaders and to cached expert transitions. Each
 endpoint uses its own root heading. Environment-side AMP observations must use
 the same axes, ordering, quaternion convention and root velocity reference point.
-The exported helpers ``rsl_rl.datasets.amp_features_to_heading_frame`` and
+The exported helpers ``rll_rl.datasets.amp_features_to_heading_frame`` and
 ``world_to_heading_frame`` implement the same convention for new environments.
 The first accepts already assembled world-axis features, root XYZW quaternions,
 and the total joint-position-plus-joint-velocity feature width. It leaves joint
@@ -113,21 +120,21 @@ features.
 FastSAC
 ------
 
-.. automodule:: rsl_rl.algorithms.fast_sac
+.. automodule:: rll_rl.algorithms.fast_sac
    :members:
    :undoc-members:
 
 TD-MPC2
 -------
 
-.. automodule:: rsl_rl.algorithms.tdmpc2
+.. automodule:: rll_rl.algorithms.tdmpc2
    :members:
    :undoc-members:
 
 Off-policy algorithm configuration
 ----------------------------------
 
-FastSAC and TD-MPC2 use the normal ``rsl_rl`` algorithm construction contract and
+FastSAC and TD-MPC2 use the normal ``rll_rl`` algorithm construction contract and
 ``TensorDict`` observation groups. Select them with ``OffPolicyRunner`` and set
 ``algorithm.class_name`` to ``FastSAC`` or ``TDMPC2``. Both implementations currently
 expect continuous, bounded actions and vector state observations; image encoders and

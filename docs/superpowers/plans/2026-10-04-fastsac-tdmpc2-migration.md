@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Add FastSAC and TD-MPC2 as native `rsl_rl` algorithms with compatible configuration, runner, inference, and checkpoint behavior.
+**Goal:** Add FastSAC and TD-MPC2 as native `rll_rl` algorithms with compatible configuration, runner, inference, and checkpoint behavior.
 
-**Architecture:** Keep `construct_algorithm(obs, env, cfg, device)` and algorithm lifecycle methods consistent with PPO/AMP. Add focused replay storage and model components for each algorithm, plus a runner for off-policy collection and update scheduling that follows existing `rsl_rl` logging and checkpoint conventions.
+**Architecture:** Keep `construct_algorithm(obs, env, cfg, device)` and algorithm lifecycle methods consistent with PPO/AMP. Add focused replay storage and model components for each algorithm, plus a runner for off-policy collection and update scheduling that follows existing `rll_rl` logging and checkpoint conventions.
 
 **Tech Stack:** Python 3.9+, PyTorch, TensorDict, existing `VecEnv`, model, runner, and logging APIs.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Preserve the `rsl_rl` config dictionary and callable resolution model.
+- Preserve the `rll_rl` config dictionary and callable resolution model.
 - Preserve `TensorDict` observations and the `VecEnv` action/step contract.
 - Keep algorithm-specific replay memory in dedicated storage modules.
 - Do not change PPO, AMP, or Distillation behavior.
@@ -32,8 +32,8 @@
 ### Task 1: Flat Off-Policy Replay Buffer
 
 **Files:**
-- Create: `rsl_rl/storage/off_policy_replay_buffer.py`
-- Modify: `rsl_rl/storage/__init__.py`
+- Create: `rll_rl/storage/off_policy_replay_buffer.py`
+- Modify: `rll_rl/storage/__init__.py`
 - Test: `tests/storage/test_off_policy_replay_buffer.py`
 
 **Interfaces:**
@@ -47,10 +47,10 @@
 ### Task 2: FastSAC Models and Algorithm
 
 **Files:**
-- Create: `rsl_rl/models/fast_sac.py`
-- Modify: `rsl_rl/models/__init__.py`
-- Create: `rsl_rl/algorithms/fast_sac.py`
-- Modify: `rsl_rl/algorithms/__init__.py`
+- Create: `rll_rl/models/fast_sac.py`
+- Modify: `rll_rl/models/__init__.py`
+- Create: `rll_rl/algorithms/fast_sac.py`
+- Modify: `rll_rl/algorithms/__init__.py`
 - Test: `tests/algorithms/test_fast_sac.py`
 
 **Interfaces:**
@@ -60,14 +60,14 @@
 - [ ] **Step 1: Write tests** for configured TensorDict observation selection, bounded stochastic/deterministic action shapes, distributional critic shape and C51 projection mass, one CPU update from replay, timeout-aware bootstrap masks, and checkpoint round trip.
 - [ ] **Step 2: Run** `pytest tests/algorithms/test_fast_sac.py -q`; confirm missing imports/API fail.
 - [ ] **Step 3: Implement** tanh-squashed Gaussian actor log-probability correction, categorical distributional Q critics with configurable `num_atoms`, `v_min`, `v_max`, and `num_q_networks`, target distribution projection, target critics, and automatic entropy tuning with target entropy ratio based on source and Holosoma references.
-- [ ] **Step 4: Implement** the `rsl_rl` construction and lifecycle methods; flatten only configured 1D observation groups and validate continuous action dimensions.
+- [ ] **Step 4: Implement** the `rll_rl` construction and lifecycle methods; flatten only configured 1D observation groups and validate continuous action dimensions.
 - [ ] **Step 5: Run** `pytest tests/algorithms/test_fast_sac.py -q`; all cases pass.
 
 ### Task 3: Off-Policy Runner
 
 **Files:**
-- Create: `rsl_rl/runners/off_policy_runner.py`
-- Modify: `rsl_rl/runners/__init__.py`
+- Create: `rll_rl/runners/off_policy_runner.py`
+- Modify: `rll_rl/runners/__init__.py`
 - Test: `tests/runners/test_off_policy_runner.py`
 
 **Interfaces:**
@@ -82,11 +82,11 @@
 ### Task 4: TD-MPC2 Neural Components
 
 **Files:**
-- Create: `rsl_rl/models/tdmpc2/init.py`
-- Create: `rsl_rl/models/tdmpc2/layers.py`
-- Create: `rsl_rl/models/tdmpc2/math.py`
-- Create: `rsl_rl/models/tdmpc2/world_model.py`
-- Modify: `rsl_rl/models/__init__.py`
+- Create: `rll_rl/models/tdmpc2/init.py`
+- Create: `rll_rl/models/tdmpc2/layers.py`
+- Create: `rll_rl/models/tdmpc2/math.py`
+- Create: `rll_rl/models/tdmpc2/world_model.py`
+- Modify: `rll_rl/models/__init__.py`
 - Test: `tests/models/test_tdmpc2_world_model.py`
 
 **Interfaces:**
@@ -100,8 +100,8 @@
 ### Task 5: Episode Replay Storage
 
 **Files:**
-- Create: `rsl_rl/storage/episode_replay_buffer.py`
-- Modify: `rsl_rl/storage/__init__.py`
+- Create: `rll_rl/storage/episode_replay_buffer.py`
+- Modify: `rll_rl/storage/__init__.py`
 - Test: `tests/storage/test_episode_replay_buffer.py`
 
 **Interfaces:**
@@ -115,8 +115,8 @@
 ### Task 6: TD-MPC2 Algorithm and Planner
 
 **Files:**
-- Create: `rsl_rl/algorithms/tdmpc2.py`
-- Modify: `rsl_rl/algorithms/__init__.py`
+- Create: `rll_rl/algorithms/tdmpc2.py`
+- Modify: `rll_rl/algorithms/__init__.py`
 - Test: `tests/algorithms/test_tdmpc2.py`
 
 **Interfaces:**
@@ -132,7 +132,7 @@
 ### Task 7: Public Runner Integration, Documentation, Regression
 
 **Files:**
-- Modify: `rsl_rl/runners/__init__.py`
+- Modify: `rll_rl/runners/__init__.py`
 - Modify: `docs/api/algorithms.rst`
 - Modify: `docs/api/runners.rst`
 - Test: `tests/runners/test_off_policy_runner.py`
