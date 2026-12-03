@@ -1,0 +1,50 @@
+name: Docs
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Checkout PR
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          path: pr
+
+      - name: Build PR docs
+        if: github.event_name == 'pull_request'
+        run: |
+          pip install -r pr/docs/requirements.txt
+          sphinx-build -b html pr/docs _site
+
+      - name: Checkout branch
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          path: main
+
+      - name: Build docs
+        if: github.event_name != 'pull_request'
+        run: |
+          pip install -r main/docs/requirements.txt
+          sphinx-build -b html main/docs _site
