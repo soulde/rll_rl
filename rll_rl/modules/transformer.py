@@ -24,8 +24,7 @@ class SinusoidalPositionalEncoding(nn.Module):
 
         position = torch.arange(max_len, dtype=torch.float32).unsqueeze(1)
         div_term = torch.exp(
-            torch.arange(0, embedding_dim, 2, dtype=torch.float32)
-            * (-torch.log(torch.tensor(10000.0)) / embedding_dim)
+            torch.arange(0, embedding_dim, 2, dtype=torch.float32) * (-torch.log(torch.tensor(10000.0)) / embedding_dim)
         )
         encoding = torch.zeros(max_len, embedding_dim, dtype=torch.float32)
         encoding[:, 0::2] = torch.sin(position * div_term)
@@ -90,9 +89,7 @@ class CrossAttention(nn.Module):
             raise ValueError("key_padding_mask must be a bool tensor with shape [batch, key_len]")
         if attn_mask is not None:
             valid_2d_shape = (
-                attn_mask.dim() == 2
-                and attn_mask.shape[0] == query.shape[1]
-                and attn_mask.shape[1] == key.shape[1]
+                attn_mask.dim() == 2 and attn_mask.shape[0] == query.shape[1] and attn_mask.shape[1] == key.shape[1]
             )
             valid_3d_shape = (
                 attn_mask.dim() == 3

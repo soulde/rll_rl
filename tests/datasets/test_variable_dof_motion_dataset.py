@@ -4,8 +4,9 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 import numpy as np
-import pytest
 import torch
+
+import pytest
 
 from rll_rl.algorithms.amp import resolve_motion_dataset_class
 
@@ -76,7 +77,9 @@ def test_declared_xyzw_joint_quaternions_stay_xyzw_in_amp_and_rsi(tmp_path):
     assert dataset.motions[0]["body_quat_xyzw"][0, 0].tolist() == [0, 0, 0, 1]
     sample = dataset.sample_reference_frames(2)
     assert sample["quaternion_order"] == "xyzw"
-    torch.testing.assert_close(sample["joint_pos"][:, 1:5], torch.tensor([[0, 0, 0, 1]], dtype=torch.float32).repeat(2, 1))
+    torch.testing.assert_close(
+        sample["joint_pos"][:, 1:5], torch.tensor([[0, 0, 0, 1]], dtype=torch.float32).repeat(2, 1)
+    )
     assert set(sample["joint_pos"][:, 0].tolist()) <= {1.0, 3.0, 5.0}
     assert set(sample["joint_pos"][:, 5].tolist()) <= {2.0, 4.0, 6.0}
     assert sample["amp_obs"].shape == (2, 13)

@@ -13,18 +13,17 @@ teacher policies selected by an optional routing observation.
 from __future__ import annotations
 
 import copy
+import torch
 from collections.abc import Sequence
 from itertools import chain
-
-import torch
-import torch.nn.functional as F
 from tensordict import TensorDict
+from torch.nn import functional
 
 from rll_rl.algorithms.ppo import PPO
 from rll_rl.env import VecEnv
+from rll_rl.extensions import resolve_rnd_config, resolve_symmetry_config
 from rll_rl.models import MLPModel
 from rll_rl.storage import RolloutStorage
-from rll_rl.extensions import resolve_rnd_config, resolve_symmetry_config
 from rll_rl.utils import (
     load_actor_checkpoint,
     resolve_callable,
@@ -198,9 +197,7 @@ class DistillationPPO(PPO):
         elif iteration >= self.dagger_end_iteration:
             self.ppo_coef = self.max_ppo_coef
         else:
-            fraction = (iteration - self.ppo_start_iteration) / (
-                self.dagger_end_iteration - self.ppo_start_iteration
-            )
+            fraction = (iteration - self.ppo_start_iteration) / (self.dagger_end_iteration - self.ppo_start_iteration)
             self.ppo_coef = min(fraction, self.max_ppo_coef)
         self._set_std_learning_rate()
 
@@ -307,10 +304,7 @@ class DistillationPPO(PPO):
         new_mean, new_std = tuple(p[:original_batch_size] for p in self.actor.output_distribution_params)
         kl = torch.sum(
             torch.log(new_std / old_std[:original_batch_size] + 1.0e-5)
-            + (
-                old_std[:original_batch_size].square()
-                + (old_mean[:original_batch_size] - new_mean).square()
-            )
+            + (old_std[:original_batch_size].square() + (old_mean[:original_batch_size] - new_mean).square())
             / (2.0 * new_std.square())
             - 0.5,
             dim=-1,
@@ -328,9 +322,9 @@ class DistillationPPO(PPO):
         prediction = self.actor(batch.observations, stochastic_output=False)[:original_batch_size]
         target = batch.privileged_actions[:original_batch_size]
         if self.distill_loss_type == "mse":
-            per_action = F.mse_loss(prediction, target, reduction="none")
+            per_action = functional.mse_loss(prediction, target, reduction="none")
         else:
-            per_action = F.huber_loss(prediction, target, reduction="none")
+            per_action = functional.huber_loss(prediction, target, reduction="none")
         per_sample = per_action.mean(dim=-1)
 
         gate = self._ppo_gate(batch.observations, original_batch_size)
@@ -398,23 +392,21 @@ class DistillationPPO(PPO):
 
     def save(self) -> dict:
         saved = super().save()
-        saved.update(
-            {
-                # OnPolicyRunner writes its last completed iteration index to
-                # ``iter`` after this method returns. The algorithm counter is
-                # advanced immediately after update(), so subtract one here to
-                # keep standalone metadata and PHP-style resume scheduling on
-                # that same index (iteration 0 remains 0 before the first update).
-                "distillation_iteration": max(self.current_learning_iteration - 1, 0),
-                "ppo_coef": self.ppo_coef,
-                "teacher_checkpoints": self.teacher_checkpoints,
-                "teacher_labels": self.teacher_labels,
-                # Frozen experts are part of the training state: storing only
-                # their source paths makes resume depend on external files
-                # remaining unchanged, unlike the student/critic state above.
-                "teacher_state_dict": self.teachers.state_dict(),
-            }
-        )
+        saved.update({
+            # OnPolicyRunner writes its last completed iteration index to
+            # ``iter`` after this method returns. The algorithm counter is
+            # advanced immediately after update(), so subtract one here to
+            # keep standalone metadata and PHP-style resume scheduling on
+            # that same index (iteration 0 remains 0 before the first update).
+            "distillation_iteration": max(self.current_learning_iteration - 1, 0),
+            "ppo_coef": self.ppo_coef,
+            "teacher_checkpoints": self.teacher_checkpoints,
+            "teacher_labels": self.teacher_labels,
+            # Frozen experts are part of the training state: storing only
+            # their source paths makes resume depend on external files
+            # remaining unchanged, unlike the student/critic state above.
+            "teacher_state_dict": self.teachers.state_dict(),
+        })
         return saved
 
     def load(self, loaded_dict: dict, load_cfg: dict | None, strict: bool) -> bool:
@@ -433,9 +425,7 @@ class DistillationPPO(PPO):
         if load_teachers and teacher_state is not None:
             self.teachers.load_state_dict(teacher_state, strict=strict)
         if load_cfg is None or load_cfg.get("iteration", False):
-            self.current_learning_iteration = int(
-                loaded_dict.get("iter", loaded_dict.get("distillation_iteration", 0))
-            )
+            self.current_learning_iteration = int(loaded_dict.get("iter", loaded_dict.get("distillation_iteration", 0)))
         self._set_schedule()
         return load_iteration
 
@@ -463,25 +453,17 @@ class DistillationPPO(PPO):
                     "containing teacher_state_dict"
                 )
             resume_payload = torch.load(resume_path, map_location="cpu", weights_only=False)
-            if not isinstance(resume_payload, dict) or not isinstance(
-                resume_payload.get("teacher_state_dict"), dict
-            ):
+            if not isinstance(resume_payload, dict) or not isinstance(resume_payload.get("teacher_state_dict"), dict):
                 raise ValueError(
                     f"Resume checkpoint {resume_path!r} does not contain teacher_state_dict; "
                     "configure the original teacher checkpoint(s) to resume this legacy checkpoint"
                 )
             teacher_state_keys = resume_payload["teacher_state_dict"].keys()
-            teacher_indices = sorted(
-                {
-                    int(key.partition(".")[0])
-                    for key in teacher_state_keys
-                    if key.partition(".")[0].isdigit()
-                }
-            )
+            teacher_indices = sorted({
+                int(key.partition(".")[0]) for key in teacher_state_keys if key.partition(".")[0].isdigit()
+            })
             if not teacher_indices or teacher_indices != list(range(len(teacher_indices))):
-                raise ValueError(
-                    f"Resume checkpoint {resume_path!r} has an invalid teacher_state_dict module layout"
-                )
+                raise ValueError(f"Resume checkpoint {resume_path!r} has an invalid teacher_state_dict module layout")
             checkpoints = _normalize_checkpoints(resume_payload.get("teacher_checkpoints"))
             if len(checkpoints) != len(teacher_indices):
                 # Paths are descriptive metadata only when resuming from the
@@ -518,7 +500,7 @@ class DistillationPPO(PPO):
         teachers = [base_teacher]
         teachers.extend(copy.deepcopy(base_teacher) for _ in range(teacher_count - 1))
         if resume_payload is None:
-            for teacher, path in zip(teachers, checkpoints, strict=True):
+            for teacher, path in zip(teachers, checkpoints):
                 loaded = torch.load(path, map_location=device, weights_only=False)
                 if not isinstance(loaded, dict):
                     raise ValueError(f"Teacher checkpoint must contain a state dictionary: {path}")

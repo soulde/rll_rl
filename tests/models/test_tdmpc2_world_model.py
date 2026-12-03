@@ -1,3 +1,8 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Tests for TD-MPC2 state-observation world-model components."""
 
 import torch

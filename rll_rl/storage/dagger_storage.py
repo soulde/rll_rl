@@ -1,3 +1,8 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Simulator-independent DAgger aggregation storage and schedules."""
 
 from __future__ import annotations
@@ -73,8 +78,7 @@ class DaggerStorage:
         if self._fields and set(incoming) != set(self._fields):
             raise ValueError("all additions must provide the same optional fields")
         self._fields = {
-            key: torch.cat((self._fields.get(key, value[:0]), value), dim=0)
-            for key, value in incoming.items()
+            key: torch.cat((self._fields.get(key, value[:0]), value), dim=0) for key, value in incoming.items()
         }
         if len(self) > self.capacity:
             self._fields = {key: value[-self.capacity :] for key, value in self._fields.items()}
@@ -103,9 +107,7 @@ class DaggerStorage:
             raise ValueError("cannot generate minibatches from empty storage")
         batch_size = len(self) // num_mini_batches
         if batch_size <= 0:
-            raise ValueError(
-                f"num_mini_batches ({num_mini_batches}) exceeds the stored sample count ({len(self)})"
-            )
+            raise ValueError(f"num_mini_batches ({num_mini_batches}) exceeds the stored sample count ({len(self)})")
         sample_count = batch_size * num_mini_batches
         for _ in range(num_epochs):
             indices = torch.randperm(len(self), generator=generator, device=self.device)[:sample_count]

@@ -25,12 +25,12 @@ from .wandb_log_writer import WandbLogWriter
 
 __all__ = [
     "LogWriter",
-    "load_actor_checkpoint",
     "NeptuneLogWriter",
     "WandbLogWriter",
     "check_nan",
     "compile_model",
     "get_param",
+    "load_actor_checkpoint",
     "reduce_gradients_in_buckets",
     "resolve_callable",
     "resolve_class",

@@ -9,11 +9,10 @@ from __future__ import annotations
 
 import copy
 import math
-from collections.abc import Sequence
-
 import torch
-import torch.nn.functional as F
+from collections.abc import Sequence
 from tensordict import TensorDict
+from torch.nn import functional
 
 from rll_rl.env import VecEnv
 from rll_rl.models import DistributionalCritic, FastSACActor, FastSACPolicy
@@ -47,7 +46,9 @@ class FastSAC:
         device: str = "cpu",
     ) -> None:
         if batch_size <= 0 or learning_starts < 0 or train_every <= 0 or gradient_steps <= 0:
-            raise ValueError("FastSAC batch size and update intervals must be positive; learning_starts cannot be negative.")
+            raise ValueError(
+                "FastSAC batch size and update intervals must be positive; learning_starts cannot be negative."
+            )
         if not 0.0 <= gamma <= 1.0 or not 0.0 < tau <= 1.0:
             raise ValueError("FastSAC requires gamma in [0, 1] and tau in (0, 1].")
         if init_alpha <= 0.0:
@@ -121,7 +122,9 @@ class FastSAC:
         final_observations = extras.get("final_observation", extras.get("terminal_observation"))
         if final_observations is not None:
             if not isinstance(final_observations, TensorDict):
-                raise TypeError("final_observation must be a TensorDict with the same observation groups as env observations.")
+                raise TypeError(
+                    "final_observation must be a TensorDict with the same observation groups as env observations."
+                )
             done_mask = dones.to(self.device).bool().reshape(-1)
             next_observations = next_observations.clone()
             next_observations[done_mask] = self._pack_observations(final_observations)[done_mask]
@@ -162,9 +165,12 @@ class FastSAC:
                 )
 
             logits = self.critic(critic_obs, batch.actions)
-            critic_loss = -(
-                target_distribution.unsqueeze(0) * F.log_softmax(logits, dim=-1)
-            ).sum(dim=-1).mean(dim=1).sum(dim=0)
+            critic_loss = (
+                -(target_distribution.unsqueeze(0) * functional.log_softmax(logits, dim=-1))
+                .sum(dim=-1)
+                .mean(dim=1)
+                .sum(dim=0)
+            )
             self.critic_optimizer.zero_grad(set_to_none=True)
             critic_loss.backward()
             self.critic_optimizer.step()
@@ -275,7 +281,9 @@ class FastSAC:
         for group in all_groups:
             value = obs[group]
             if value.ndim != 2:
-                raise ValueError(f"FastSAC only supports 1D observation groups; '{group}' has shape {tuple(value.shape)}.")
+                raise ValueError(
+                    f"FastSAC only supports 1D observation groups; '{group}' has shape {tuple(value.shape)}."
+                )
             group_dims[group] = value.shape[-1]
         actor_dim = sum(group_dims[group] for group in obs_groups["actor"])
         critic_dim = sum(group_dims[group] for group in obs_groups["critic"])

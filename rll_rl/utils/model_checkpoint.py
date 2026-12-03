@@ -7,11 +7,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-
 import torch
+from collections.abc import Mapping
 from torch import nn
-
 
 _ACTOR_STATE_KEYS = ("actor_state_dict", "actor_model_state_dict", "model_state_dict", "state_dict", "model")
 _ACTOR_PREFIXES = ("module.", "actor_module.module.", "actor_module.", "actor.")

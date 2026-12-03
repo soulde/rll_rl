@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import torch
-import torch.nn.functional as F
+from torch.nn import functional
 
 
 def symlog(values: torch.Tensor) -> torch.Tensor:
@@ -58,7 +58,7 @@ def two_hot_inv(logits: torch.Tensor, cfg: dict) -> torch.Tensor:
 def soft_ce(logits: torch.Tensor, target: torch.Tensor, cfg: dict) -> torch.Tensor:
     """Return cross entropy against a scalar or distributional target."""
     target_distribution = two_hot(target, cfg)
-    return -(target_distribution * F.log_softmax(logits, dim=-1)).sum(dim=-1, keepdim=True)
+    return -(target_distribution * functional.log_softmax(logits, dim=-1)).sum(dim=-1, keepdim=True)
 
 
 def bounded_log_std(values: torch.Tensor, low: torch.Tensor, high: torch.Tensor) -> torch.Tensor:

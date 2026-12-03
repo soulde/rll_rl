@@ -1,7 +1,13 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Tests for the native FastSAC algorithm."""
 
 import torch
 from tensordict import TensorDict
+from typing import ClassVar
 
 from rll_rl.algorithms import FastSAC
 from rll_rl.env import VecEnv
@@ -15,7 +21,7 @@ class _Env(VecEnv):
     device = "cpu"
     max_episode_length = 20
     episode_length_buf = torch.zeros(num_envs, dtype=torch.long)
-    cfg = {}
+    cfg: ClassVar[dict] = {}
 
     def get_observations(self):
         return _obs(self.num_envs)
@@ -133,6 +139,7 @@ def test_entropy_shift_is_discounted_and_masked_at_true_terminals(monkeypatch) -
     )
     monkeypatch.setattr(algorithm.replay_buffer, "sample", lambda _batch_size: batch)
     algorithm.replay_buffer.size = 4
+
     def fixed_sample(observations):
         return algorithm.actor.deterministic(observations), torch.full((observations.shape[0], 1), 2.0)
 

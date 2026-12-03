@@ -1,3 +1,8 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """SOMA-format AMP motion dataset."""
 
 from __future__ import annotations
@@ -27,14 +32,10 @@ class SomaMotionDataset(BaseMotionDataset):
         data = np.load(motion_file, allow_pickle=True)
         missing = [name for name in self._REQUIRED_FIELDS if name not in data]
         if missing:
-            raise ValueError(
-                f"SOMA motion {motion_file} is missing required fields: {', '.join(missing)}"
-            )
+            raise ValueError(f"SOMA motion {motion_file} is missing required fields: {', '.join(missing)}")
         quaternion_key = "body_quat_xyzw" if "body_quat_xyzw" in data else "body_quat_w"
         if quaternion_key not in data:
-            raise ValueError(
-                f"SOMA motion {motion_file} is missing quaternion field 'body_quat_xyzw'"
-            )
+            raise ValueError(f"SOMA motion {motion_file} is missing quaternion field 'body_quat_xyzw'")
 
         source_joint_names = [str(name) for name in np.asarray(data["joint_names"]).tolist()]
         source_body_names = [str(name) for name in np.asarray(data["body_names"]).tolist()]

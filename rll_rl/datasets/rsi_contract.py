@@ -1,19 +1,26 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Simulator-independent RSI contract: XYZW quaternions and world-frame root velocities."""
 
-from typing import NotRequired, TypedDict
-
 import torch
+from typing import TypedDict
 
 
-class RsiState(TypedDict):
+class _RsiSupportOffsets(TypedDict, total=False):
+    root_height_offset: torch.Tensor
+    root_height_velocity_offset: torch.Tensor
+
+
+class RsiState(_RsiSupportOffsets):
     root_pos: torch.Tensor
     root_quat: torch.Tensor
     root_lin_vel: torch.Tensor
     root_ang_vel: torch.Tensor
     joint_pos: torch.Tensor
     joint_vel: torch.Tensor
-    root_height_offset: NotRequired[torch.Tensor]
-    root_height_velocity_offset: NotRequired[torch.Tensor]
 
 
 class RsiJointLayout(TypedDict):
@@ -45,8 +52,13 @@ def reference_joint_layout(dataset) -> RsiJointLayout:
         if supplied != tuple(expected):
             raise ValueError("RSI joint offsets do not match joint types")
         offsets.append(supplied)
-    return dict(joint_names=names, joint_types=types, joint_pos_offsets=offsets[0],
-                joint_vel_offsets=offsets[1], quaternion_order="xyzw")
+    return dict(
+        joint_names=names,
+        joint_types=types,
+        joint_pos_offsets=offsets[0],
+        joint_vel_offsets=offsets[1],
+        quaternion_order="xyzw",
+    )
 
 
 def reference_state(sample: dict, batch_size: int, layout: RsiJointLayout) -> RsiState:
@@ -58,8 +70,14 @@ def reference_state(sample: dict, batch_size: int, layout: RsiJointLayout) -> Rs
             state[name] = sample[name]
     if ("root_height_offset" in state) != ("root_height_velocity_offset" in state):
         raise ValueError("RSI support correction must include height and vertical-velocity offsets together")
-    dimensions = {"root_pos": 3, "root_quat": 4, "root_lin_vel": 3, "root_ang_vel": 3,
-                  "joint_pos": layout["joint_pos_offsets"][-1], "joint_vel": layout["joint_vel_offsets"][-1]}
+    dimensions = {
+        "root_pos": 3,
+        "root_quat": 4,
+        "root_lin_vel": 3,
+        "root_ang_vel": 3,
+        "joint_pos": layout["joint_pos_offsets"][-1],
+        "joint_vel": layout["joint_vel_offsets"][-1],
+    }
     for name, width in dimensions.items():
         if state[name].shape != (batch_size, width):
             raise ValueError(f"RSI {name} must have shape ({batch_size}, {width})")

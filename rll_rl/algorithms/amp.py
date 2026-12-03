@@ -9,14 +9,14 @@ from __future__ import annotations
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
-from collections.abc import Callable
-from typing import Any
 import warnings
+from collections.abc import Callable
 from tensordict import TensorDict
+from torch.nn import functional
+from typing import Any
 
-from rll_rl.env import VecEnv
 from rll_rl.datasets.rsi_contract import RsiJointLayout, RsiState, reference_joint_layout, reference_state
+from rll_rl.env import VecEnv
 from rll_rl.extensions import resolve_rnd_config, resolve_symmetry_config
 from rll_rl.models import MLPModel
 from rll_rl.modules import MLP
@@ -240,20 +240,16 @@ class AMP(PPO):
         head_param_ids = {id(p) for module in head_linears[-1:] for p in module.parameters()}
         # AMP-Go uses one Adam optimizer and updates its discriminator on each
         # PPO minibatch. Keep separate decay groups while sharing that optimizer.
-        self.optimizer.add_param_group(
-            {
-                "params": [p for p in discriminator_parameters if id(p) not in head_param_ids],
-                "weight_decay": 10.0e-4,
-                "name": "amp_trunk",
-            }
-        )
-        self.optimizer.add_param_group(
-            {
-                "params": [p for p in discriminator_parameters if id(p) in head_param_ids],
-                "weight_decay": 10.0e-2,
-                "name": "amp_head",
-            }
-        )
+        self.optimizer.add_param_group({
+            "params": [p for p in discriminator_parameters if id(p) not in head_param_ids],
+            "weight_decay": 10.0e-4,
+            "name": "amp_trunk",
+        })
+        self.optimizer.add_param_group({
+            "params": [p for p in discriminator_parameters if id(p) in head_param_ids],
+            "weight_decay": 10.0e-2,
+            "name": "amp_head",
+        })
         # Normalize both sides using the same moments. Update moments from
         # policy/expert current states after each optimizer step, as AMP-Go2 does.
         self.amp_normalizer = AmpNormalizer(self.amp_state_dim).to(self.device)
@@ -331,7 +327,9 @@ class AMP(PPO):
             elif terminal_amp_observations.shape == (int(done_mask.sum().item()), self.amp_state_dim):
                 terminal_states = terminal_amp_observations
             else:
-                raise ValueError("terminal_amp_observations must contain all environments or done environments in mask order.")
+                raise ValueError(
+                    "terminal_amp_observations must contain all environments or done environments in mask order."
+                )
             next_amp_observations[done_mask] = terminal_states
 
         amp_transitions = torch.cat(
@@ -349,10 +347,7 @@ class AMP(PPO):
             predictions = self.discriminator(self._normalize_amp_transitions(amp_transitions))
             self.style_rewards = self.amp_reward_coef * compute_amp_reward(predictions).squeeze(-1)
             self.style_rewards = self.style_rewards.masked_fill(~valid_mask, 0.0)
-            combined_rewards = (
-                self.task_reward_lerp * rewards
-                + (1.0 - self.task_reward_lerp) * self.style_rewards
-            )
+            combined_rewards = self.task_reward_lerp * rewards + (1.0 - self.task_reward_lerp) * self.style_rewards
         extras["amp_style_reward"] = self.style_rewards.mean()
         extras["amp_task_reward"] = rewards.mean()
         super().process_env_step(obs, combined_rewards, dones, extras)
@@ -379,8 +374,8 @@ class AMP(PPO):
         policy_samples = self.amp_replay_buffer.sample(batch_size)
         expert_samples = self.collect_reference_motions(batch_size).to(self.device)
         self._amp_normalizer_samples = (
-            policy_samples[:, :self.amp_state_dim].detach(),
-            expert_samples[:, :self.amp_state_dim].detach(),
+            policy_samples[:, : self.amp_state_dim].detach(),
+            expert_samples[:, : self.amp_state_dim].detach(),
         )
         policy_samples = self._normalize_amp_transitions(policy_samples)
         expert_samples = self._normalize_amp_transitions(expert_samples).requires_grad_(True)
@@ -388,8 +383,8 @@ class AMP(PPO):
         policy_predictions = self.discriminator(policy_samples)
         expert_predictions = self.discriminator(expert_samples)
         prediction_loss = 0.5 * (
-            F.mse_loss(policy_predictions, -torch.ones_like(policy_predictions))
-            + F.mse_loss(expert_predictions, torch.ones_like(expert_predictions))
+            functional.mse_loss(policy_predictions, -torch.ones_like(policy_predictions))
+            + functional.mse_loss(expert_predictions, torch.ones_like(expert_predictions))
         )
         loss = prediction_loss
         last_linear = [module for module in self.discriminator.modules() if isinstance(module, nn.Linear)][-1]
@@ -405,9 +400,9 @@ class AMP(PPO):
         gradient_penalty = expert_gradient.square().sum(dim=-1).mean()
         loss = loss + self.discriminator_gradient_penalty_scale * gradient_penalty
         if self.discriminator_weight_decay_scale:
-            all_weights = torch.cat(
-                [module.weight.flatten() for module in self.discriminator.modules() if isinstance(module, nn.Linear)]
-            )
+            all_weights = torch.cat([
+                module.weight.flatten() for module in self.discriminator.modules() if isinstance(module, nn.Linear)
+            ])
             loss = loss + self.discriminator_weight_decay_scale * all_weights.square().sum()
         loss = self.discriminator_loss_scale * loss
         return loss, {
@@ -452,13 +447,11 @@ class AMP(PPO):
 
     def save(self) -> dict:
         saved_dict = super().save()
-        saved_dict.update(
-            {
-                "amp_discriminator_state_dict": self.discriminator.state_dict(),
-                "amp_normalizer_state_dict": self.amp_normalizer.state_dict(),
-                "amp_replay_buffer_state_dict": self.amp_replay_buffer.state_dict(),
-            }
-        )
+        saved_dict.update({
+            "amp_discriminator_state_dict": self.discriminator.state_dict(),
+            "amp_normalizer_state_dict": self.amp_normalizer.state_dict(),
+            "amp_replay_buffer_state_dict": self.amp_replay_buffer.state_dict(),
+        })
         return saved_dict
 
     def load(self, loaded_dict: dict, load_cfg: dict | None, strict: bool) -> bool:
@@ -471,7 +464,7 @@ class AMP(PPO):
         return load_iteration
 
     @staticmethod
-    def construct_algorithm(obs: TensorDict, env: VecEnv, cfg: dict, device: str) -> "AMP":
+    def construct_algorithm(obs: TensorDict, env: VecEnv, cfg: dict, device: str) -> AMP:
         """Construct AMP and connect it to the motion dataset.
 
         Expert motions use ``motion_dir``. When RSI is enabled, ``rsi_motion_dir`` may

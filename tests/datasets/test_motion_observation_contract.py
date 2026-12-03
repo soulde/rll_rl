@@ -1,6 +1,12 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 import numpy as np
-import pytest
 import torch
+
+import pytest
 
 from rll_rl.datasets import MotionDataset, SomaMotionDataset
 
@@ -8,7 +14,9 @@ from rll_rl.datasets import MotionDataset, SomaMotionDataset
 @pytest.mark.parametrize("source_order", ["xyzw", "wxyz"])
 def test_world_features_preserve_order_and_ignore_root_height_rotation(tmp_path, source_order):
     root = np.array([[10, 20, 30], [110, 220, 330]], dtype=np.float32)
-    positions = np.stack([root, root + [14, 15, 16], root + [11, 12, 13]], axis=1)
+    positions = np.stack(
+        [root, root + np.array([14, 15, 16], dtype=root.dtype), root + np.array([11, 12, 13], dtype=root.dtype)], axis=1
+    )
     # Change root orientation between frames; world-axis offsets must stay intact.
     quat = np.array([[0, 0, np.sqrt(0.5), np.sqrt(0.5)], [0, 0, 0, 1]], dtype=np.float32)
     source_quat = quat if source_order == "xyzw" else quat[:, [3, 0, 1, 2]]

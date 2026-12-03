@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 import torch
+from typing import ClassVar
 
 from .base_motion_dataset import BaseMotionDataset
 
@@ -22,7 +23,7 @@ class VariableDofMotionDataset(BaseMotionDataset):
 
     reference_joint_pos_field = "rsi_joint_pos"
     reference_joint_vel_field = "rsi_joint_vel"
-    _WIDTHS = {"hinge": (1, 1), "slide": (1, 1), "ball": (4, 3), "free": (7, 6)}
+    _WIDTHS: ClassVar[dict[str, tuple[int, int]]] = {"hinge": (1, 1), "slide": (1, 1), "ball": (4, 3), "free": (7, 6)}
 
     def __init__(self, *args, rsi_joint_names=None, **kwargs):
         if rsi_joint_names is not None and not rsi_joint_names:

@@ -1,3 +1,8 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 import torch
 from tensordict import TensorDict
 
@@ -24,7 +29,9 @@ def test_runner_collects_teacher_labels_and_mixes_actions() -> None:
     )
     env = CounterEnv()
 
-    next_obs = runner.collect(torch.ones(2, 1), env.step, num_steps=3, round_index=0, generator=torch.Generator().manual_seed(0))
+    next_obs = runner.collect(
+        torch.ones(2, 1), env.step, num_steps=3, round_index=0, generator=torch.Generator().manual_seed(0)
+    )
 
     assert next_obs.shape == (2, 1)
     assert len(storage) == 6

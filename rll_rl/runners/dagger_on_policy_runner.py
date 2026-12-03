@@ -1,3 +1,8 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Isaac Lab compatible DAgger runner with separate student and teacher observations."""
 
 from __future__ import annotations
@@ -43,9 +48,10 @@ class DaggerOnPolicyRunner:
         model_groups = {"student": list(self.obs_groups["student"]), "teacher": list(self.obs_groups["teacher"])}
         self.student = student_class(obs, model_groups, "student", env.num_actions, **student_cfg).to(self.device)
         base_teacher = teacher_class(obs, model_groups, "teacher", env.num_actions, **teacher_cfg).to(self.device)
-        self.teachers = torch.nn.ModuleList(
-            [base_teacher, *(copy.deepcopy(base_teacher) for _ in teacher_checkpoints[1:])]
-        )
+        self.teachers = torch.nn.ModuleList([
+            base_teacher,
+            *(copy.deepcopy(base_teacher) for _ in teacher_checkpoints[1:]),
+        ])
         for teacher, teacher_checkpoint in zip(self.teachers, teacher_checkpoints):
             self._load_teacher(teacher, teacher_checkpoint)
         for teacher in self.teachers:
@@ -56,9 +62,7 @@ class DaggerOnPolicyRunner:
         self.teacher = self.teachers[0]
         if self.routing_obs_group is not None:
             if self.routing_obs_group not in self.obs_groups:
-                raise ValueError(
-                    f"routing_obs_group {self.routing_obs_group!r} must name an entry in obs_groups"
-                )
+                raise ValueError(f"routing_obs_group {self.routing_obs_group!r} must name an entry in obs_groups")
             if len(self.teachers) > 1 and len(teacher_checkpoints) != len(self.teachers):
                 raise ValueError("each routed DAgger teacher must have a checkpoint")
 
@@ -226,9 +230,7 @@ class DaggerOnPolicyRunner:
         )
         if self.cfg.get("export_policy_on_save", False):
             try:
-                export_cnn_policy_pair(
-                    self.student, path, opset_version=self.cfg.get("onnx_export_opset_version", 11)
-                )
+                export_cnn_policy_pair(self.student, path, opset_version=self.cfg.get("onnx_export_opset_version", 11))
             except Exception as error:
                 print(f"[WARN] Failed to export split CNN policy for {path}: {error}")
 
@@ -247,7 +249,7 @@ class DaggerOnPolicyRunner:
                     raise ValueError(
                         f"checkpoint has {len(saved_teachers)} teachers, but this config has {len(self.teachers)}"
                     )
-                for teacher, state in zip(self.teachers, saved_teachers, strict=True):
+                for teacher, state in zip(self.teachers, saved_teachers):
                     teacher.load_state_dict(state, strict=strict)
             elif "teacher_state_dict" in checkpoint:
                 self.teacher.load_state_dict(checkpoint["teacher_state_dict"], strict=strict)

@@ -1,3 +1,8 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Convert motion data from robot_lab format to BeyondMimic format.
 
 robot_lab format keys:
@@ -20,7 +25,7 @@ def convert_robotlab_to_beyondmimic(input_file: str, output_file: str):
     # Check if already in BeyondMimic format
     if "joint_pos" in data:
         print("Already in BeyondMimic format, copying...")
-        output_data = {k: data[k] for k in data.keys()}
+        output_data = {k: data[k] for k in data}
     elif "dof_positions" in data:
         print("Converting from robot_lab format...")
         output_data = {

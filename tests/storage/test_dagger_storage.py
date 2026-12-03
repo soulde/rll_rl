@@ -1,6 +1,12 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 import torch
-import pytest
 from tensordict import TensorDict
+
+import pytest
 
 from rll_rl.storage import BetaSchedule, DaggerStorage
 
@@ -79,9 +85,7 @@ def test_dagger_storage_applies_fifo_capacity_to_tensor_dict_batches() -> None:
 
 def test_dagger_storage_clear_resets_tensor_dict_payload() -> None:
     storage = DaggerStorage(capacity=3)
-    observations = TensorDict(
-        {"depth_camera": torch.zeros(2, 1, 2, 2)}, batch_size=[2]
-    )
+    observations = TensorDict({"depth_camera": torch.zeros(2, 1, 2, 2)}, batch_size=[2])
     storage.add(observations, torch.zeros(2, 1))
 
     storage.clear()

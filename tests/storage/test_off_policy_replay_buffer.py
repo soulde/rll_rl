@@ -1,7 +1,13 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Tests for flat off-policy transition replay."""
 
-import pytest
 import torch
+
+import pytest
 
 from rll_rl.storage import OffPolicyReplayBuffer
 

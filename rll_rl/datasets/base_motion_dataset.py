@@ -1,3 +1,8 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Shared AMP motion-dataset pipeline."""
 
 from __future__ import annotations
@@ -10,7 +15,7 @@ import re
 import torch
 from abc import ABC, abstractmethod
 
-from .amp_features import amp_features_to_heading_frame, amp_features_to_body_frame
+from .amp_features import amp_features_to_body_frame, amp_features_to_heading_frame
 
 
 class BaseMotionDataset(ABC):
@@ -121,7 +126,12 @@ class BaseMotionDataset(ABC):
 
         num_bodies = self.motions[0]["body_pos_w"].shape[1]
         num_key_bodies = len(self.key_body_indices) if self.key_body_indices is not None else num_bodies
-        expected_dim = self.num_joints + self.motions[0]["joint_vel"].shape[-1] + (num_key_bodies + len(self.marker_points)) * 3 + 6
+        expected_dim = (
+            self.num_joints
+            + self.motions[0]["joint_vel"].shape[-1]
+            + (num_key_bodies + len(self.marker_points)) * 3
+            + 6
+        )
         if self.amp_observation_dim is None:
             self.amp_observation_dim = expected_dim
         elif self.amp_observation_dim != expected_dim:
@@ -209,8 +219,7 @@ class BaseMotionDataset(ABC):
             return
         if motion["joint_pos"].shape[-1] != len(joint_names):
             raise ValueError(
-                f"AMP joint contract has {len(joint_names)} names but "
-                f"{motion['joint_pos'].shape[-1]} columns"
+                f"AMP joint contract has {len(joint_names)} names but {motion['joint_pos'].shape[-1]} columns"
             )
         source_joint_names = motion.get("joint_names")
         if source_joint_names is None:
@@ -261,9 +270,9 @@ class BaseMotionDataset(ABC):
         keep = transition_mask.to(device=self.transitions.device, dtype=torch.bool)
         self.transitions = self.transitions[keep]
         keep_values = keep.detach().cpu().tolist()
-        self.frame_indices = [frame for frame, valid in zip(self.frame_indices, keep_values, strict=True) if valid]
+        self.frame_indices = [frame for frame, valid in zip(self.frame_indices, keep_values) if valid]
         for field_name, per_motion_values in prepared_fields.items():
-            for motion, values in zip(self.motions, per_motion_values, strict=True):
+            for motion, values in zip(self.motions, per_motion_values):
                 motion[field_name] = values
         self._reference_state_field_names = tuple(prepared_fields)
         self._validation_applied = True
@@ -373,9 +382,7 @@ class BaseMotionDataset(ABC):
         for output_name, (motion_field, body_index) in state_fields.items():
             source = self.motions[0][motion_field]
             shape = source.shape[1:] if body_index is None else source.shape[2:]
-            sampled[output_name] = torch.empty(
-                (batch_size, *shape), dtype=source.dtype, device=source.device
-            )
+            sampled[output_name] = torch.empty((batch_size, *shape), dtype=source.dtype, device=source.device)
 
         grouped_frames: dict[int, list[tuple[int, int]]] = {}
         for output_index, (motion_index, frame_index) in enumerate(selected_frames):
@@ -445,7 +452,7 @@ class BaseMotionDataset(ABC):
                 rate = torch.zeros_like(offset)
             height_offsets.append(offset)
             velocity_offsets.append(rate)
-        for motion, height, velocity in zip(self.motions, height_offsets, velocity_offsets, strict=True):
+        for motion, height, velocity in zip(self.motions, height_offsets, velocity_offsets):
             motion["root_height_offset"] = height
             motion["root_height_velocity_offset"] = velocity
         self._reference_state_field_names = ("root_height_offset", "root_height_velocity_offset")

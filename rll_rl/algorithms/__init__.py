@@ -12,4 +12,4 @@ from .fast_sac import FastSAC
 from .ppo import PPO
 from .tdmpc2 import TDMPC2
 
-__all__ = ["AMP", "Distillation", "DistillationPPO", "FastSAC", "PPO", "TDMPC2"]
+__all__ = ["AMP", "PPO", "TDMPC2", "Distillation", "DistillationPPO", "FastSAC"]

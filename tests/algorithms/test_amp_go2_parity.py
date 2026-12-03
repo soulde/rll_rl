@@ -1,11 +1,16 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Numerical AMP-Go2 contracts expressed through native RLL-RL interfaces."""
 
 import copy
-
 import numpy as np
-import pytest
 import torch
 from tensordict import TensorDict
+
+import pytest
 
 from rll_rl.algorithms.amp import AMP, AmpNormalizer
 from rll_rl.storage import RolloutStorage
@@ -27,7 +32,9 @@ def _build_amp(**kwargs):
     )
     options.update(kwargs)
     algorithm = AMP(
-        actor, critic, storage,
+        actor,
+        critic,
+        storage,
         amp_observation_groups=["amp"],
         amp_observation_dim=2,
         collect_reference_motions=lambda count: torch.ones(count, 4),
@@ -56,8 +63,9 @@ def test_normalizer_matches_reference_moments_epsilon_and_clipping():
         normalizer.update(batch)
     mean, variance, count = _reference_moments(batches)
     inputs = torch.tensor([[1e4, -1e4], [3.0, 5.0]])
-    reference = ((inputs - torch.tensor(mean, dtype=torch.float32)) /
-                 torch.tensor(variance + 1e-4, dtype=torch.float32).sqrt()).clamp(-10, 10)
+    reference = (
+        (inputs - torch.tensor(mean, dtype=torch.float32)) / torch.tensor(variance + 1e-4, dtype=torch.float32).sqrt()
+    ).clamp(-10, 10)
 
     assert torch.allclose(normalizer._mean[0], torch.tensor(mean), atol=1e-12)
     assert torch.allclose(normalizer._var[0], torch.tensor(variance), atol=1e-12)
@@ -67,16 +75,19 @@ def test_normalizer_matches_reference_moments_epsilon_and_clipping():
 
 def test_loss_gradients_adam_and_post_step_normalizer_match_reference(monkeypatch):
     algorithm, _obs = _build_amp()
-    policy = torch.tensor([[1., 2., 20., 40.], [3., 4., 60., 80.]])
-    expert = torch.tensor([[5., 6., 100., 120.], [7., 8., 140., 160.]])
+    policy = torch.tensor([[1.0, 2.0, 20.0, 40.0], [3.0, 4.0, 60.0, 80.0]])
+    expert = torch.tensor([[5.0, 6.0, 100.0, 120.0], [7.0, 8.0, 140.0, 160.0]])
     algorithm.amp_replay_buffer.add(policy)
     monkeypatch.setattr(algorithm.amp_replay_buffer, "sample", lambda count: policy)
     algorithm.collect_reference_motions = lambda count: expert
     reference_model = copy.deepcopy(algorithm.discriminator)
-    reference_optimizer = torch.optim.Adam([
-        {"params": list(reference_model.parameters())[:-2], "weight_decay": 1e-3},
-        {"params": list(reference_model.parameters())[-2:], "weight_decay": 1e-1},
-    ], lr=algorithm.learning_rate)
+    reference_optimizer = torch.optim.Adam(
+        [
+            {"params": list(reference_model.parameters())[:-2], "weight_decay": 1e-3},
+            {"params": list(reference_model.parameters())[-2:], "weight_decay": 1e-1},
+        ],
+        lr=algorithm.learning_rate,
+    )
 
     loss, metrics = algorithm._compute_auxiliary_loss(None, 2)
     policy_normalized = (policy / torch.tensor(1.0001).sqrt()).clamp(-10, 10)
@@ -116,7 +127,9 @@ def test_collection_mixes_rewards_and_inserts_terminal_states_before_update(task
         next_obs = obs.clone()
         next_obs["amp"] = torch.zeros(4, 2)
         algorithm.process_env_step(
-            next_obs, torch.full((4,), 2.0), torch.tensor([True, False, False, False]),
+            next_obs,
+            torch.full((4,), 2.0),
+            torch.tensor([True, False, False, False]),
             {"terminal_amp_observations": torch.full((4, 2), 9.0)},
         )
     assert algorithm.amp_replay_buffer.size == 4
@@ -166,10 +179,12 @@ def test_compact_terminal_state_batch_is_inserted_in_done_mask_order():
     with torch.no_grad():
         algorithm.act(obs)
         algorithm.process_env_step(
-            obs, torch.ones(4), torch.tensor([False, True, False, True]),
-            {"terminal_amp_observations": torch.tensor([[11., 12.], [13., 14.]])},
+            obs,
+            torch.ones(4),
+            torch.tensor([False, True, False, True]),
+            {"terminal_amp_observations": torch.tensor([[11.0, 12.0], [13.0, 14.0]])},
         )
-    assert torch.equal(algorithm.amp_replay_buffer.data[[1, 3], 2:], torch.tensor([[11., 12.], [13., 14.]]))
+    assert torch.equal(algorithm.amp_replay_buffer.data[[1, 3], 2:], torch.tensor([[11.0, 12.0], [13.0, 14.0]]))
 
 
 def test_legacy_reward_scales_preserve_their_numeric_weights():

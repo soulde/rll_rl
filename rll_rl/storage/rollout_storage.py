@@ -245,9 +245,7 @@ class RolloutStorage:
         old_actions_log_prob = self.actions_log_prob.flatten(0, 1)
         advantages = self.advantages.flatten(0, 1)
         old_distribution_params = tuple(p.flatten(0, 1) for p in self.distribution_params)  # type: ignore
-        privileged_actions = (
-            self.privileged_actions.flatten(0, 1) if self.store_privileged_actions else None
-        )
+        privileged_actions = self.privileged_actions.flatten(0, 1) if self.store_privileged_actions else None
 
         for epoch in range(num_epochs):
             if reshuffle_each_epoch and epoch > 0:

@@ -1,3 +1,8 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Coordinate transforms for the shared AMP observation contract."""
 
 import torch
@@ -20,9 +25,7 @@ def world_to_heading_frame(vectors: torch.Tensor, root_quat_xyzw: torch.Tensor) 
     return torch.stack((c * vx + s * vy, -s * vx + c * vy, vz), dim=-1)
 
 
-def amp_features_to_heading_frame(
-    features: torch.Tensor, root_quat_xyzw: torch.Tensor, joint_dim: int
-) -> torch.Tensor:
+def amp_features_to_heading_frame(features: torch.Tensor, root_quat_xyzw: torch.Tensor, joint_dim: int) -> torch.Tensor:
     """Convert AMP velocities/keypoints while retaining all joint feature coordinates.
 
     Input order is root linear velocity (3), angular velocity (3), joint position
@@ -57,9 +60,7 @@ def world_to_body_frame(vectors: torch.Tensor, root_quat_xyzw: torch.Tensor) -> 
     return vectors - 2.0 * q[..., 3:] * uv + 2.0 * torch.cross(xyz, uv, dim=-1)
 
 
-def amp_features_to_body_frame(
-    features: torch.Tensor, root_quat_xyzw: torch.Tensor, joint_dim: int
-) -> torch.Tensor:
+def amp_features_to_body_frame(features: torch.Tensor, root_quat_xyzw: torch.Tensor, joint_dim: int) -> torch.Tensor:
     """Convert AMP velocities/keypoints to the full root body frame; while retaining all joint feature coordinates.
 
     Input order is root linear velocity (3), angular velocity (3), joint position

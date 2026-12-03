@@ -7,13 +7,9 @@
 
 from __future__ import annotations
 
-import copy
-import math as python_math
-from collections.abc import Sequence
-
 import torch
-import torch.nn.functional as F
 from tensordict import TensorDict
+from torch.nn import functional
 
 from rll_rl.env import VecEnv
 from rll_rl.models import TDMPC2WorldModel
@@ -67,7 +63,9 @@ class TDMPC2:
         if learning_starts < 0:
             raise ValueError("TD-MPC2 learning_starts cannot be negative.")
         if iterations <= 0 or num_samples <= 0 or not 1 <= num_elites <= num_samples:
-            raise ValueError("TD-MPC2 planner iterations and sample counts must be positive, with num_elites <= num_samples.")
+            raise ValueError(
+                "TD-MPC2 planner iterations and sample counts must be positive, with num_elites <= num_samples."
+            )
         if num_pi_trajs < 0 or num_pi_trajs >= num_samples:
             raise ValueError("TD-MPC2 num_pi_trajs must be non-negative and less than num_samples.")
         self.device = torch.device(device)
@@ -109,12 +107,10 @@ class TDMPC2:
         encoder_parameters = list(self.model.encoder.parameters())
         encoder_ids = {id(parameter) for parameter in encoder_parameters}
         other_parameters = [parameter for parameter in trainable_model_parameters if id(parameter) not in encoder_ids]
-        self.optimizer = torch.optim.Adam(
-            [
-                {"params": encoder_parameters, "lr": lr * enc_lr_scale},
-                {"params": other_parameters, "lr": lr},
-            ]
-        )
+        self.optimizer = torch.optim.Adam([
+            {"params": encoder_parameters, "lr": lr * enc_lr_scale},
+            {"params": other_parameters, "lr": lr},
+        ])
         self.policy_optimizer = torch.optim.Adam(self.model.policy_head.parameters(), lr=lr, eps=1e-5)
         self.num_updates = 0
         self.num_steps = 0
@@ -152,7 +148,9 @@ class TDMPC2:
         final_observations = extras.get("final_observation", extras.get("terminal_observation"))
         if final_observations is not None:
             if not isinstance(final_observations, TensorDict):
-                raise TypeError("final_observation must be a TensorDict with the same observation groups as env observations.")
+                raise TypeError(
+                    "final_observation must be a TensorDict with the same observation groups as env observations."
+                )
             next_observations = next_observations.clone()
             next_observations[dones] = self._extract_observations(final_observations)[dones]
         timeouts = extras.get("time_outs", torch.zeros_like(dones)).to(self.device).bool().reshape(-1)
@@ -209,7 +207,7 @@ class TDMPC2:
         consistency_loss = torch.zeros((), device=self.device)
         for step in range(self.horizon):
             latent = self.model.next(latent, actions[step])
-            consistency_loss = consistency_loss + F.mse_loss(latent, target_latents[step]) * self.rho**step
+            consistency_loss = consistency_loss + functional.mse_loss(latent, target_latents[step]) * self.rho**step
             latents.append(latent)
         rollout_latents = torch.stack(latents)
         prediction_latents = rollout_latents[:-1]
@@ -221,14 +219,16 @@ class TDMPC2:
             weight = self.rho**step
             reward_loss = reward_loss + math.soft_ce(reward_logits[step], rewards[step], self.model.cfg).mean() * weight
             for q_index in range(q_logits.shape[0]):
-                value_loss = value_loss + math.soft_ce(q_logits[q_index, step], td_targets[step], self.model.cfg).mean() * weight
+                value_loss = (
+                    value_loss + math.soft_ce(q_logits[q_index, step], td_targets[step], self.model.cfg).mean() * weight
+                )
         consistency_loss = consistency_loss / self.horizon
         reward_loss = reward_loss / self.horizon
         value_loss = value_loss / (self.horizon * self.model.cfg["num_q"])
         termination_loss = torch.zeros((), device=self.device)
         if self.episodic:
             termination_logits = self.model.termination(rollout_latents[1:], unnormalized=True)
-            termination_loss = F.binary_cross_entropy_with_logits(termination_logits, terminated)
+            termination_loss = functional.binary_cross_entropy_with_logits(termination_logits, terminated)
         total_loss = (
             self.consistency_coef * consistency_loss
             + self.reward_coef * reward_loss
@@ -352,7 +352,9 @@ class TDMPC2:
         groups = obs_groups["actor"]
         for group in groups:
             if obs[group].ndim != 2:
-                raise ValueError(f"TD-MPC2 only supports 1D state observation groups; '{group}' has shape {obs[group].shape}.")
+                raise ValueError(
+                    f"TD-MPC2 only supports 1D state observation groups; '{group}' has shape {obs[group].shape}."
+                )
         obs_dim = sum(obs[group].shape[-1] for group in groups)
         episode_length = env.max_episode_length
         if isinstance(episode_length, torch.Tensor):
@@ -362,15 +364,13 @@ class TDMPC2:
             raise ValueError("TD-MPC2 requires env.max_episode_length to be positive.")
         world_cfg = dict(model_cfg)
         world_cfg.pop("obs", None)
-        world_cfg.update(
-            {
-                "num_bins": model_cfg.get("num_bins", algorithm_cfg.get("num_bins", 101)),
-                "vmin": model_cfg.get("vmin", algorithm_cfg.get("vmin", -10.0)),
-                "vmax": model_cfg.get("vmax", algorithm_cfg.get("vmax", 10.0)),
-                "episodic": algorithm_cfg.get("episodic", False),
-                "tau": algorithm_cfg.get("tau", 0.01),
-            }
-        )
+        world_cfg.update({
+            "num_bins": model_cfg.get("num_bins", algorithm_cfg.get("num_bins", 101)),
+            "vmin": model_cfg.get("vmin", algorithm_cfg.get("vmin", -10.0)),
+            "vmax": model_cfg.get("vmax", algorithm_cfg.get("vmax", 10.0)),
+            "episodic": algorithm_cfg.get("episodic", False),
+            "tau": algorithm_cfg.get("tau", 0.01),
+        })
         model = model_class(obs_dim=obs_dim, action_dim=env.num_actions, cfg=world_cfg)
         memory_cfg = cfg.get("memory", {})
         horizon = int(algorithm_cfg.get("horizon", 3))
@@ -392,7 +392,9 @@ class TDMPC2:
         )
 
     def _extract_observations(self, obs: TensorDict) -> torch.Tensor:
-        return torch.cat([obs[group].to(self.device, dtype=torch.float32) for group in self.obs_groups["actor"]], dim=-1)
+        return torch.cat(
+            [obs[group].to(self.device, dtype=torch.float32) for group in self.obs_groups["actor"]], dim=-1
+        )
 
     def _random_action(self, num_envs: int) -> torch.Tensor:
         return torch.rand(num_envs, self.model.action_dim, device=self.device).mul_(2.0).sub_(1.0)
@@ -400,7 +402,11 @@ class TDMPC2:
     def _plan(self, observations: torch.Tensor, t0: torch.Tensor, eval_mode: bool) -> torch.Tensor:
         batch_size = observations.shape[0]
         latent = self.model.encode(observations)
-        if self._previous_mean is None or self._previous_mean.shape != (batch_size, self.horizon, self.model.action_dim):
+        if self._previous_mean is None or self._previous_mean.shape != (
+            batch_size,
+            self.horizon,
+            self.model.action_dim,
+        ):
             self._previous_mean = torch.zeros(batch_size, self.horizon, self.model.action_dim, device=self.device)
         mean = torch.zeros_like(self._previous_mean)
         mean[:, :-1] = self._previous_mean[:, 1:]
@@ -430,7 +436,9 @@ class TDMPC2:
                 1,
                 elite_indices[:, :, None, None].expand(-1, -1, self.horizon, self.model.action_dim),
             )
-            weights = torch.softmax(self.temperature * (elite_values - elite_values.max(dim=1, keepdim=True).values), dim=1)
+            weights = torch.softmax(
+                self.temperature * (elite_values - elite_values.max(dim=1, keepdim=True).values), dim=1
+            )
             mean = (weights[:, :, None, None] * final_elite_actions).sum(dim=1)
             variance = (weights[:, :, None, None] * (final_elite_actions - mean[:, None]).square()).sum(dim=1)
             std = variance.sqrt().clamp(self.min_std, self.max_std)

@@ -1,10 +1,14 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Simulator-independent conditional variational autoencoder models."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 import torch
+from dataclasses import dataclass
 from torch import nn
 
 from rll_rl.modules import MLP

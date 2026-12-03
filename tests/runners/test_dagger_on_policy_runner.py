@@ -1,3 +1,8 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 from __future__ import annotations
 
 import torch
@@ -42,17 +47,28 @@ def make_cfg(teacher_path: Path | None = None) -> dict:
         "save_interval": 100,
         "obs_groups": {"student": ["policy", "depth"], "teacher": ["privileged"]},
         "student": {
-            "class_name": "CNNModel", "hidden_dims": [8], "activation": "elu",
-            "stochastic": {}, "init_noise_std": {}, "noise_std_type": "scalar", "state_dependent_std": False,
+            "class_name": "CNNModel",
+            "hidden_dims": [8],
+            "activation": "elu",
+            "stochastic": {},
+            "init_noise_std": {},
+            "noise_std_type": "scalar",
+            "state_dependent_std": False,
             "cnn_cfg": {"output_channels": [4], "kernel_size": 3, "stride": 2},
         },
         "teacher": {
             **teacher,
-            "stochastic": {}, "init_noise_std": {}, "noise_std_type": "scalar", "state_dependent_std": False,
+            "stochastic": {},
+            "init_noise_std": {},
+            "noise_std_type": "scalar",
+            "state_dependent_std": False,
         },
         "algorithm": {
-            "collection_steps": 2, "updates_per_round": 1, "batch_size": 3,
-            "storage_capacity": 32, "learning_rate": 1e-3,
+            "collection_steps": 2,
+            "updates_per_round": 1,
+            "batch_size": 3,
+            "storage_capacity": 32,
+            "learning_rate": 1e-3,
             "beta": {"start": 1.0, "end": 0.0, "decay": 0.9},
         },
     }

@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import copy
-
 import torch
 import torch.nn as nn
 
@@ -63,14 +62,12 @@ class TDMPC2WorldModel(nn.Module):
         )
         num_bins = max(int(self.cfg["num_bins"]), 1)
         self.reward_head = layers.mlp(latent_dim + action_dim, [mlp_dim, mlp_dim], num_bins)
-        self.termination_head = (
-            layers.mlp(latent_dim, [mlp_dim, mlp_dim], 1) if self.cfg["episodic"] else None
-        )
+        self.termination_head = layers.mlp(latent_dim, [mlp_dim, mlp_dim], 1) if self.cfg["episodic"] else None
         self.policy_head = layers.mlp(latent_dim, [mlp_dim, mlp_dim], 2 * action_dim)
-        self.q_networks = nn.ModuleList(
-            [layers.mlp(latent_dim + action_dim, [mlp_dim, mlp_dim], num_bins, dropout=float(self.cfg["dropout"]))
-             for _ in range(int(self.cfg["num_q"]))]
-        )
+        self.q_networks = nn.ModuleList([
+            layers.mlp(latent_dim + action_dim, [mlp_dim, mlp_dim], num_bins, dropout=float(self.cfg["dropout"]))
+            for _ in range(int(self.cfg["num_q"]))
+        ])
         self.apply(init.weight_init)
         init.zero_([self.reward_head[-1].weight])
         self.target_q = copy.deepcopy(self.q_networks)

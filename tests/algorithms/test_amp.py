@@ -1,5 +1,11 @@
-import torch
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 import numpy as np
+import torch
+
 import pytest
 
 from rll_rl.algorithms.amp import (
@@ -19,14 +25,40 @@ def test_beyondmimic_motion_dataset_uses_shared_base():
 
 
 SOMA_TEST_BODY_NAMES = [
-    "base_link", "waist_z_link", "waist_x_link", "body",
-    "left_shoulder_y_link", "left_shoulder_x_link", "left_shoulder_z_link", "left_elbow_link",
-    "left_wrist_z_link", "left_wrist_y_link", "left_wrist_x_link",
-    "right_shoulder_y_link", "right_shoulder_x_link", "right_shoulder_z_link", "right_elbow_link",
-    "right_wrist_z_link", "right_wrist_y_link", "right_wrist_x_link", "neck_link", "head_link",
-    "left_hip_y_link", "left_hip_x_link", "left_hip_z_link", "left_knee_link", "left_ankle_y_link",
-    "left_ankle_x_link", "left_toe_link", "right_hip_y_link", "right_hip_x_link", "right_hip_z_link",
-    "right_knee_link", "right_ankle_y_link", "right_ankle_x_link", "right_toe_link",
+    "base_link",
+    "waist_z_link",
+    "waist_x_link",
+    "body",
+    "left_shoulder_y_link",
+    "left_shoulder_x_link",
+    "left_shoulder_z_link",
+    "left_elbow_link",
+    "left_wrist_z_link",
+    "left_wrist_y_link",
+    "left_wrist_x_link",
+    "right_shoulder_y_link",
+    "right_shoulder_x_link",
+    "right_shoulder_z_link",
+    "right_elbow_link",
+    "right_wrist_z_link",
+    "right_wrist_y_link",
+    "right_wrist_x_link",
+    "neck_link",
+    "head_link",
+    "left_hip_y_link",
+    "left_hip_x_link",
+    "left_hip_z_link",
+    "left_knee_link",
+    "left_ankle_y_link",
+    "left_ankle_x_link",
+    "left_toe_link",
+    "right_hip_y_link",
+    "right_hip_x_link",
+    "right_hip_z_link",
+    "right_knee_link",
+    "right_ankle_y_link",
+    "right_ankle_x_link",
+    "right_toe_link",
 ]
 
 
@@ -62,7 +94,7 @@ def test_soma_motion_dataset_requires_embedded_name_contract(tmp_path):
         payload = {key: data[key] for key in data.files if key not in {"joint_names", "body_names"}}
     np.savez(tmp_path / "missing_names.npz", **payload)
 
-    with pytest.raises(ValueError, match="SOMA.*joint_names.*body_names"):
+    with pytest.raises(ValueError, match=r"SOMA.*joint_names.*body_names"):
         SomaMotionDataset(
             str(tmp_path), amp_observation_dim=13, body_names=SOMA_TEST_BODY_NAMES, joint_names=["joint_a", "joint_b"]
         )
@@ -142,14 +174,9 @@ def test_rsi_support_height_adjustment_is_cached_separately_from_motion_data(tmp
     payload["body_pos_w"] = body_pos
     np.savez(path, **payload)
 
-    dataset = SomaMotionDataset(
-        str(tmp_path), body_names=SOMA_TEST_BODY_NAMES, joint_names=["joint_a", "joint_b"]
-    )
+    dataset = SomaMotionDataset(str(tmp_path), body_names=SOMA_TEST_BODY_NAMES, joint_names=["joint_a", "joint_b"])
     before = dataset.motions[0]["body_pos_w"].clone()
-    boxes = {
-        name: ((0.045, 0.0, -0.045), (0.3, 0.11, 0.06))
-        for name in ("left_ankle_x_link", "right_ankle_x_link")
-    }
+    boxes = {name: ((0.045, 0.0, -0.045), (0.3, 0.11, 0.06)) for name in ("left_ankle_x_link", "right_ankle_x_link")}
     dataset.configure_rsi_support_height_adjustment(boxes, 0.005)
 
     torch.testing.assert_close(dataset.motions[0]["body_pos_w"], before)
@@ -547,10 +574,10 @@ def test_motion_dataset_preloads_vectorized_transitions(tmp_path):
 
     assert len(dataset.transitions) == len(dataset)
     for frame_idx in range(len(dataset)):
-        expected = torch.cat(
-            [dataset._get_observation(dataset.motions[0], frame_idx),
-             dataset._get_observation(dataset.motions[0], frame_idx + 1)]
-        )
+        expected = torch.cat([
+            dataset._get_observation(dataset.motions[0], frame_idx),
+            dataset._get_observation(dataset.motions[0], frame_idx + 1),
+        ])
         assert torch.allclose(dataset.transitions[frame_idx], expected, atol=1e-5)
     sample = dataset.sample_amp_observations(64)
     assert sample.shape == (64, 26)

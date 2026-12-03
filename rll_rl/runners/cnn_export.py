@@ -9,9 +9,8 @@ from __future__ import annotations
 
 import copy
 import json
-from pathlib import Path
-
 import torch
+from pathlib import Path
 from torch import nn
 
 from rll_rl.models import CNNModel

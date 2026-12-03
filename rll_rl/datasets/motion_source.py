@@ -1,3 +1,8 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Resolve local AMP motion paths and supported dataset Hub URLs."""
 
 from __future__ import annotations
@@ -58,9 +63,7 @@ def resolve_motion_dir(source: str | Path) -> str:
         try:
             from modelscope_hub import HubApi
         except ImportError as exc:
-            raise RuntimeError(
-                "ModelScope AMP motion URLs require the 'modelscope-hub' package."
-            ) from exc
+            raise RuntimeError("ModelScope AMP motion URLs require the 'modelscope-hub' package.") from exc
         snapshot = HubApi().download_repo(
             repo_id,
             repo_type,
@@ -71,9 +74,7 @@ def resolve_motion_dir(source: str | Path) -> str:
         try:
             from huggingface_hub import snapshot_download
         except ImportError as exc:
-            raise RuntimeError(
-                "Hugging Face AMP motion URLs require the 'huggingface-hub' package."
-            ) from exc
+            raise RuntimeError("Hugging Face AMP motion URLs require the 'huggingface-hub' package.") from exc
         snapshot = snapshot_download(
             repo_id=repo_id,
             repo_type=repo_type,

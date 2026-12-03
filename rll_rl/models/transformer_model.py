@@ -9,6 +9,7 @@ import copy
 import torch
 import torch.nn as nn
 from tensordict import TensorDict
+from typing import Optional, Union
 
 from rll_rl.modules import MLP, EmpiricalNormalization, HiddenState, SinusoidalPositionalEncoding
 from rll_rl.modules.distribution import Distribution
@@ -26,8 +27,8 @@ class TransformerModel(nn.Module):
         obs_groups: dict[str, list[str]],
         obs_set: str,
         output_dim: int,
-        sequence_groups: tuple[str, ...] | list[str],
-        hidden_dims: tuple[int, ...] | list[int] = (256, 256, 256),
+        sequence_groups: Union[tuple[str, ...], list[str]],
+        hidden_dims: Union[tuple[int, ...], list[int]] = (256, 256, 256),
         activation: str = "elu",
         embedding_dim: int = 128,
         num_layers: int = 2,
@@ -36,9 +37,9 @@ class TransformerModel(nn.Module):
         dropout: float = 0.0,
         transformer_activation: str = "gelu",
         pooling: str = "mean",
-        causal_groups: tuple[str, ...] | list[str] = (),
+        causal_groups: Union[tuple[str, ...], list[str]] = (),
         obs_normalization: bool = False,
-        distribution_cfg: dict | None = None,
+        distribution_cfg: Optional[dict] = None,
     ) -> None:
         """Initialize encoders, fusion head, and optional output distribution.
 
@@ -113,13 +114,13 @@ class TransformerModel(nn.Module):
         self.obs_normalizer = (
             EmpiricalNormalization(self.obs_dim) if obs_normalization and self.obs_dim else nn.Identity()
         )
-        self.sequence_normalizers = nn.ModuleList(
-            [EmpiricalNormalization(dim) if obs_normalization else nn.Identity() for dim in self.sequence_input_dims]
-        )
+        self.sequence_normalizers = nn.ModuleList([
+            EmpiricalNormalization(dim) if obs_normalization else nn.Identity() for dim in self.sequence_input_dims
+        ])
         self.sequence_projections = nn.ModuleList([nn.Linear(dim, embedding_dim) for dim in self.sequence_input_dims])
-        self.position_encodings = nn.ModuleList(
-            [SinusoidalPositionalEncoding(embedding_dim) for _ in self.sequence_input_dims]
-        )
+        self.position_encodings = nn.ModuleList([
+            SinusoidalPositionalEncoding(embedding_dim) for _ in self.sequence_input_dims
+        ])
         self.sequence_encoders = nn.ModuleList()
         for _ in self.sequence_input_dims:
             layer = nn.TransformerEncoderLayer(
@@ -139,7 +140,7 @@ class TransformerModel(nn.Module):
         if distribution_cfg is not None:
             distribution_cfg = dict(distribution_cfg)
             dist_class: type[Distribution] = resolve_callable(distribution_cfg.pop("class_name"))  # type: ignore
-            self.distribution: Distribution | None = dist_class(output_dim, **distribution_cfg)
+            self.distribution: Optional[Distribution] = dist_class(output_dim, **distribution_cfg)
             mlp_output_dim = self.distribution.input_dim
         else:
             self.distribution = None
@@ -151,10 +152,10 @@ class TransformerModel(nn.Module):
     def forward(
         self,
         obs: TensorDict,
-        masks: torch.Tensor | None = None,
+        masks: Optional[torch.Tensor] = None,
         hidden_state: HiddenState = None,
         stochastic_output: bool = False,
-        sequence_padding_masks: dict[str, torch.Tensor] | None = None,
+        sequence_padding_masks: Optional[dict[str, torch.Tensor]] = None,
     ) -> torch.Tensor:
         """Compute deterministic or stochastic model output."""
         if masks is not None and not self.is_recurrent:
@@ -171,9 +172,9 @@ class TransformerModel(nn.Module):
     def get_latent(
         self,
         obs: TensorDict,
-        masks: torch.Tensor | None = None,
+        masks: Optional[torch.Tensor] = None,
         hidden_state: HiddenState = None,
-        sequence_padding_masks: dict[str, torch.Tensor] | None = None,
+        sequence_padding_masks: Optional[dict[str, torch.Tensor]] = None,
     ) -> torch.Tensor:
         """Return concatenated normalized vector features and pooled sequence features."""
         del masks, hidden_state
@@ -216,7 +217,7 @@ class TransformerModel(nn.Module):
         features = ([] if vectors is None else [vectors]) + pooled_sequences
         return torch.cat(features, dim=-1)
 
-    def _pool(self, sequence: torch.Tensor, padding_mask: torch.Tensor | None) -> torch.Tensor:
+    def _pool(self, sequence: torch.Tensor, padding_mask: Optional[torch.Tensor]) -> torch.Tensor:
         if self.pooling == "mean":
             if padding_mask is None:
                 return sequence.mean(dim=1)
@@ -232,7 +233,7 @@ class TransformerModel(nn.Module):
         last = positions.masked_fill(padding_mask, -1).max(dim=1).values
         return sequence[torch.arange(sequence.shape[0], device=sequence.device), last]
 
-    def reset(self, dones: torch.Tensor | None = None, hidden_state: HiddenState = None) -> None:
+    def reset(self, dones: Optional[torch.Tensor] = None, hidden_state: HiddenState = None) -> None:
         """Reset internal recurrent state (no-op for this feed-forward model)."""
         del dones, hidden_state
 
@@ -240,7 +241,7 @@ class TransformerModel(nn.Module):
         """Return ``None`` because the model carries no state between transitions."""
         return None
 
-    def detach_hidden_state(self, dones: torch.Tensor | None = None) -> None:
+    def detach_hidden_state(self, dones: Optional[torch.Tensor] = None) -> None:
         """Detach recurrent state (no-op for this feed-forward model)."""
         del dones
 
@@ -338,9 +339,7 @@ class _TorchTransformerModel(nn.Module):
             x = projection(x)
             x = position_encoding(x)
             if group_index in self.causal_group_indices:
-                mask = torch.triu(
-                    torch.ones(x.shape[1], x.shape[1], dtype=torch.bool, device=x.device), diagonal=1
-                )
+                mask = torch.triu(torch.ones(x.shape[1], x.shape[1], dtype=torch.bool, device=x.device), diagonal=1)
             else:
                 mask = torch.zeros(0, 0, dtype=torch.bool, device=x.device)
             x = encoder(x) if mask.numel() == 0 else encoder(x, mask=mask)

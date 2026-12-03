@@ -169,7 +169,9 @@ class PPO:
             if self.timeout_bootstrap_from_final_obs and torch.any(time_outs):
                 final_obs = extras.get("final_obs")
                 if final_obs is None:
-                    raise KeyError("timeout_bootstrap_from_final_obs=True requires extras['final_obs'] when a timeout occurs.")
+                    raise KeyError(
+                        "timeout_bootstrap_from_final_obs=True requires extras['final_obs'] when a timeout occurs."
+                    )
                 if not isinstance(final_obs, TensorDict):
                     batch_size = next(value.shape[0] for value in final_obs.values() if isinstance(value, torch.Tensor))
                     final_obs = TensorDict(final_obs, batch_size=[batch_size], device=self.device)
@@ -405,14 +407,22 @@ class PPO:
 
         return loss_dict
 
-    def _compute_auxiliary_loss(self, batch, original_batch_size: int) -> tuple[torch.Tensor | None, dict[str, torch.Tensor]]:
+    def _compute_auxiliary_loss(
+        self, batch, original_batch_size: int
+    ) -> tuple[torch.Tensor | None, dict[str, torch.Tensor]]:
         """Return an optional loss and metrics to include in each PPO minibatch step."""
         return None, {}
 
     def _compose_policy_value_loss(
-        self, surrogate_loss: torch.Tensor, value_loss: torch.Tensor, mean_entropy: torch.Tensor,
-        *, surrogate_per_sample: torch.Tensor | None = None, entropy_per_sample: torch.Tensor | None = None,
-        batch=None, original_batch_size: int | None = None,
+        self,
+        surrogate_loss: torch.Tensor,
+        value_loss: torch.Tensor,
+        mean_entropy: torch.Tensor,
+        *,
+        surrogate_per_sample: torch.Tensor | None = None,
+        entropy_per_sample: torch.Tensor | None = None,
+        batch=None,
+        original_batch_size: int | None = None,
     ) -> torch.Tensor:
         """Combine PPO losses; subclasses may adjust their weights."""
         return surrogate_loss + self.value_loss_coef * value_loss - self.entropy_coef * mean_entropy
@@ -432,7 +442,7 @@ class PPO:
         nn.utils.clip_grad_norm_(self.critic.parameters(), self.max_grad_norm)
 
     def _after_optimizer_step(self) -> None:
-        """Hook for algorithm-specific post-update state changes."""
+        """Apply algorithm-specific state changes after an optimizer update."""
         pass
 
     def train_mode(self) -> None:

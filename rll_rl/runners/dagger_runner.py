@@ -1,15 +1,20 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Simulator-independent DAgger collection and optimization orchestration."""
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
-
 import torch
+from collections.abc import Callable, Iterable
 from tensordict.base import TensorDictBase
+from typing import Union
 
 from rll_rl.storage import BetaSchedule, DaggerStorage
 
-ObservationBatch = torch.Tensor | TensorDictBase
+ObservationBatch = Union[torch.Tensor, TensorDictBase]
 
 
 class DaggerRunner:
@@ -95,9 +100,7 @@ class DaggerRunner:
             return current
         return current, teacher_current
 
-    def update(
-        self, optimizer: torch.optim.Optimizer, batch_size: int, epochs: int = 1
-    ) -> dict[str, float]:
+    def update(self, optimizer: torch.optim.Optimizer, batch_size: int, epochs: int = 1) -> dict[str, float]:
         if len(self.storage) == 0:
             raise ValueError("cannot update an empty DAgger storage")
         if epochs <= 0:

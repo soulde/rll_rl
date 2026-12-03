@@ -43,6 +43,33 @@ ignore = ["B006",
 ]
 per-file-ignores = {"*/__init__.py" = ["F401"]}
 
+# Existing modules retain their signature and docstring coverage during the lint cleanup.
+# New modules continue to use the default rules.
+[lint.extend-per-file-ignores]
+"tests/**/*.py" = ["ANN", "D"]
+"rll_rl/models/tdmpc2/world_model.py" = ["D107", "N802"]
+"rll_rl/algorithms/amp.py" = ["ANN001", "ANN003", "ANN201", "ANN204", "D102", "D107"]
+"rll_rl/algorithms/distillation_ppo.py" = ["ANN001", "ANN202", "D102", "D107"]
+"rll_rl/algorithms/fast_sac.py" = ["D107"]
+"rll_rl/algorithms/ppo.py" = ["ANN001"]
+"rll_rl/algorithms/tdmpc2.py" = ["ANN002", "ANN003", "ANN201", "D107"]
+"rll_rl/datasets/base_motion_dataset.py" = ["ANN001", "ANN202", "ANN204", "ANN205", "D102", "D105", "D107"]
+"rll_rl/datasets/convert_motion_format.py" = ["ANN201"]
+"rll_rl/datasets/motion_dataset.py" = ["ANN001", "ANN202"]
+"rll_rl/datasets/rsi_contract.py" = ["ANN001", "D101"]
+"rll_rl/datasets/soma_motion_dataset.py" = ["ANN001", "ANN202"]
+"rll_rl/datasets/variable_dof_motion_dataset.py" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204", "ANN205", "D102", "D107"]
+"rll_rl/models/diffusion.py" = ["D102", "D107"]
+"rll_rl/models/fast_sac.py" = ["D107"]
+"rll_rl/models/tdmpc2/layers.py" = ["D102", "D107"]
+"rll_rl/models/vae.py" = ["D101", "D102", "D107"]
+"rll_rl/runners/cnn_export.py" = ["ANN204"]
+"rll_rl/runners/dagger_runner.py" = ["D102", "D107"]
+"rll_rl/runners/off_policy_runner.py" = ["ANN201", "D107"]
+"rll_rl/storage/dagger_storage.py" = ["D102", "D105", "D107"]
+"rll_rl/storage/episode_replay_buffer.py" = ["D107"]
+"rll_rl/storage/off_policy_replay_buffer.py" = ["D107"]
+
 [lint.isort]
 # Order of imports
 section-order = [

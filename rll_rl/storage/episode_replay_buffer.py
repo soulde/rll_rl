@@ -7,10 +7,9 @@
 
 from __future__ import annotations
 
+import torch
 from collections import deque
 from dataclasses import dataclass
-
-import torch
 
 
 @dataclass(frozen=True)
@@ -103,9 +102,7 @@ class EpisodeReplayBuffer:
         """Sample fixed-length sequences without crossing episode boundaries."""
         eligible = [episode for episode in self._episodes if len(episode) >= self.sequence_length]
         if not eligible:
-            raise RuntimeError(
-                f"No completed episode is long enough for sequence length {self.sequence_length}."
-            )
+            raise RuntimeError(f"No completed episode is long enough for sequence length {self.sequence_length}.")
         observations, actions, rewards, terminated = [], [], [], []
         for _ in range(self.batch_size):
             episode = eligible[int(torch.randint(len(eligible), ()).item())]
@@ -135,10 +132,18 @@ class EpisodeReplayBuffer:
             "obs_dim": self._obs_dim,
             "action_dim": self._action_dim,
             "next_order": self._next_order,
-            "episodes": [[{key: value.clone() if torch.is_tensor(value) else value for key, value in transition.items()} for transition in episode]
-                         for episode in self._episodes],
+            "episodes": [
+                [
+                    {key: value.clone() if torch.is_tensor(value) else value for key, value in transition.items()}
+                    for transition in episode
+                ]
+                for episode in self._episodes
+            ],
             "current": {
-                env_id: [{key: value.clone() if torch.is_tensor(value) else value for key, value in transition.items()} for transition in episode]
+                env_id: [
+                    {key: value.clone() if torch.is_tensor(value) else value for key, value in transition.items()}
+                    for transition in episode
+                ]
                 for env_id, episode in self._current.items()
             },
         }
@@ -147,14 +152,18 @@ class EpisodeReplayBuffer:
         """Restore completed and in-progress episodes into the configured buffer."""
         if int(state_dict["sequence_length"]) != self.sequence_length:
             raise ValueError("Episode replay checkpoint sequence_length does not match the configured value.")
-        self._episodes = deque(
+        self._episodes = deque([
             [
-                [{key: value.to(self.device) if torch.is_tensor(value) else value for key, value in transition.items()} for transition in episode]
-                for episode in state_dict["episodes"]
+                {key: value.to(self.device) if torch.is_tensor(value) else value for key, value in transition.items()}
+                for transition in episode
             ]
-        )
+            for episode in state_dict["episodes"]
+        ])
         self._current = {
-            int(env_id): [{key: value.to(self.device) if torch.is_tensor(value) else value for key, value in transition.items()} for transition in episode]
+            int(env_id): [
+                {key: value.to(self.device) if torch.is_tensor(value) else value for key, value in transition.items()}
+                for transition in episode
+            ]
             for env_id, episode in state_dict["current"].items()
         }
         self._obs_dim = state_dict["obs_dim"]
@@ -175,8 +184,8 @@ class EpisodeReplayBuffer:
         while self.size > self.capacity:
             if not self._order_queue:
                 break
-            _order, env_id, episode = self._order_queue.popleft()
-            if not episode or episode[0]["_order"] != _order:
+            order, env_id, episode = self._order_queue.popleft()
+            if not episode or episode[0]["_order"] != order:
                 raise RuntimeError("Episode replay FIFO order is inconsistent with stored transitions.")
             episode.pop(0)
             if not episode:

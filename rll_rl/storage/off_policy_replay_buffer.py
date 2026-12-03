@@ -7,9 +7,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 import torch
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
@@ -120,9 +119,7 @@ class OffPolicyReplayBuffer:
         size = int(state_dict["size"])
         if size < 0 or size > self.capacity:
             raise ValueError(f"Replay checkpoint size {size} exceeds configured capacity {self.capacity}.")
-        for name, target in zip(
-            ("observations", "actions", "rewards", "next_observations", "dones"), self._fields()
-        ):
+        for name, target in zip(("observations", "actions", "rewards", "next_observations", "dones"), self._fields()):
             saved = state_dict[name].to(device=self.device, dtype=target.dtype)
             if saved.shape[0] != size:
                 raise ValueError(f"Replay checkpoint field {name} has {saved.shape[0]} entries, expected {size}.")

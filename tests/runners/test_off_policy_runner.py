@@ -1,7 +1,13 @@
+# Copyright (c) 2021-2026, ETH Zurich and NVIDIA CORPORATION
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Tests for off-policy algorithm orchestration through the native runner API."""
 
 import torch
 from tensordict import TensorDict
+from typing import ClassVar
 
 from rll_rl.env import VecEnv
 from rll_rl.runners import OffPolicyRunner
@@ -13,7 +19,7 @@ class _Policy(torch.nn.Module):
 
 
 class _Algorithm:
-    instances = []
+    instances: ClassVar[list] = []
 
     @classmethod
     def construct_algorithm(cls, obs, env, cfg, device):
@@ -176,7 +182,7 @@ def _native_cfg(algorithm: str) -> dict:
 
 
 def test_native_algorithms_construct_train_checkpoint_and_infer(tmp_path) -> None:
-    from rll_rl.algorithms import FastSAC, TDMPC2
+    from rll_rl.algorithms import TDMPC2, FastSAC
 
     for name, algorithm_type, obs_dim, action_dim in (
         ("FastSAC", FastSAC, 3, 2),
